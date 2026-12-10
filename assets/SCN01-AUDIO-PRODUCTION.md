@@ -1,6 +1,8 @@
-# SCN-01 Audio Production — Job B R01
+# SCN-01 Audio Production — Job B R02
 
 ## Current review audio
+R02: all 12 draft voices regenerated with eSpeak stock echo disabled and more intelligible channel filters. All five approved R01 source stems remain byte-identical. Use `python tools/render-job-b-review.py --voice-only` to regenerate voice drafts and optional reference mix without replacing source stems.
+
 Five independently mixed 150-second MP3 stems and twelve offline eSpeak draft WAVs are now available in Admin Technical Preview. See `assets/review/audio/JOB-B-REVIEW.md` for current cues, provenance, limitations and deployment. This replaces Job 06's three-stem-only review. Production media remains missing. No approved neural voice or human recordings are bundled.
 
 ## Offline mastering workflow (no paid API)

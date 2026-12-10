@@ -246,7 +246,7 @@
       "status": "missing",
       "review_file": "assets/review/audio/dialogue/SCN01_03_NARRATOR_ID.wav",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Offline eSpeak synthetic draft; not neural TTS or a human recording",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
       "review_duration_seconds": 5.248
     },
     {
@@ -255,7 +255,7 @@
       "status": "missing",
       "review_file": "assets/review/audio/dialogue/SCN01_04_NARRATOR_ID.wav",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Offline eSpeak synthetic draft; not neural TTS or a human recording",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
       "review_duration_seconds": 9.064
     },
     {
@@ -264,7 +264,7 @@
       "status": "missing",
       "review_file": "assets/review/audio/dialogue/SCN01_05_ATC_EN.wav",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Offline eSpeak synthetic draft; not neural TTS or a human recording",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
       "review_duration_seconds": 6.804
     },
     {
@@ -273,7 +273,7 @@
       "status": "missing",
       "review_file": "assets/review/audio/dialogue/SCN01_06_COPILOT_EN.wav",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Offline eSpeak synthetic draft; not neural TTS or a human recording",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
       "review_duration_seconds": 10.047
     },
     {
@@ -282,7 +282,7 @@
       "status": "missing",
       "review_file": "assets/review/audio/dialogue/SCN01_07_ATC_EN.wav",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Offline eSpeak synthetic draft; not neural TTS or a human recording",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
       "review_duration_seconds": 5.337
     },
     {
@@ -291,7 +291,7 @@
       "status": "missing",
       "review_file": "assets/review/audio/dialogue/SCN01_08_OPS_ID.wav",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Offline eSpeak synthetic draft; not neural TTS or a human recording",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
       "review_duration_seconds": 9.492
     },
     {
@@ -300,7 +300,7 @@
       "status": "missing",
       "review_file": "assets/review/audio/dialogue/SCN01_09_COPILOT_EN.wav",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Offline eSpeak synthetic draft; not neural TTS or a human recording",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
       "review_duration_seconds": 4.302
     },
     {
@@ -309,7 +309,7 @@
       "status": "missing",
       "review_file": "assets/review/audio/dialogue/SCN01_11_NARRATOR_ID.wav",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Offline eSpeak synthetic draft; not neural TTS or a human recording",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
       "review_duration_seconds": 8.933
     },
     {
@@ -318,7 +318,7 @@
       "status": "missing",
       "review_file": "assets/review/audio/dialogue/SCN01_12_ATC_EN.wav",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Offline eSpeak synthetic draft; not neural TTS or a human recording",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
       "review_duration_seconds": 5.926
     },
     {
@@ -327,7 +327,7 @@
       "status": "missing",
       "review_file": "assets/review/audio/dialogue/SCN01_13_STATION_MGR_ID.wav",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Offline eSpeak synthetic draft; not neural TTS or a human recording",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
       "review_duration_seconds": 14.456
     },
     {
@@ -336,7 +336,7 @@
       "status": "missing",
       "review_file": "assets/review/audio/dialogue/SCN01_14_ECC_ID.wav",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Offline eSpeak synthetic draft; not neural TTS or a human recording",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
       "review_duration_seconds": 9.539
     },
     {
@@ -345,7 +345,7 @@
       "status": "missing",
       "review_file": "assets/review/audio/dialogue/SCN01_15_NARRATOR_ID.wav",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Offline eSpeak synthetic draft; not neural TTS or a human recording",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
       "review_duration_seconds": 2.719
     }
   ],

@@ -1,6 +1,9 @@
-# Job B / Audio Reconstruction R01 — Admin Technical Preview
+# Job B / Audio Reconstruction R02 — Admin Technical Preview
 
-## Apply
+## R02 — dialogue clarity
+R01 music and all five source stems are frozen, byte-for-byte. R02 replaces the 12 draft WAVs with dry eSpeak synthesis: built-in stock voice echo disabled, lighter compression, and clearer channel filtering. Still synthetic review voices, not final acting. To reproduce without touching stems: `python tools/render-job-b-review.py --voice-only`. This also refreshes the optional offline reference mix. Apply R02 over R01; no player or configuration edits.
+
+## R01 baseline
 Apply this delta over Job A R02. Keep the existing repository and deploy configuration. The two original Job 03 opening clips (00:00–00:14) are restored by disabling the 3D route for scenes 01–02; Scene 03 uses its existing title PNG. The clips already in the baseline are byte-for-byte identical to Job 03. No opening video re-render required. Admin > Technical Preview. Enable Music & Sound and Dialogue. Expected inventory: 15/15 visuals, 5/5 sound tracks, 0/12 production dialogue files, 12/12 offline synthetic draft voices. Guest/production/scheduler gate unchanged.
 
 ## Audio cues

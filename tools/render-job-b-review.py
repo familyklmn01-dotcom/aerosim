@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline original score, synthesized Foley and eSpeak draft voices. Not recorded voices or distress."""
-import json, subprocess as sp, tempfile, math
+import json, subprocess as sp, tempfile, math, shutil, re, argparse
 from pathlib import Path
 import numpy as np
 from scipy import signal
@@ -96,20 +96,56 @@ def voice_files():
  cues=json.loads((ROOT/'assets/SCN01-VOICE-CUES.json').read_text());out=[]
  roles={'narrator':('id+m3',44,151),'atc':('en-us+m2',43,162),'copilot':('en-us+f3',55,164),'station_ops':('id+f2',54,157),'station_mgr':('id+m4',39,156),'ecc':('id+f4',48,165)}
  with tempfile.TemporaryDirectory() as tmp:
+  # Some stock eSpeak variants include 120–140 ms echo. Use isolated, dry copies
+  # of the installed variants; never modify the system eSpeak installation.
+  version=sp.check_output(['espeak','--version'],text=True,stderr=sp.STDOUT)
+  match=re.search(r'Data at:\s*(.+)',version)
+  if not match: raise RuntimeError('Cannot locate eSpeak data from --version')
+  data=Path(match.group(1).strip())
+  dry=Path(tmp)/'espeak-data';shutil.copytree(data,dry)
+  for _,(voice,_,_) in roles.items():
+   variant=voice.split('+')[1];path=dry/'voices/!v'/variant
+   config=path.read_text()
+   config=re.sub(r'(?m)^\s*echo\s+[^\n]*\n?', '\n', config)
+   # Explicitly disable the delay, including any inherited setting.
+   config+='\necho 0 0\n';path.write_text(config)
+   assert not any(line.strip().startswith('echo ') and line.split()[1:]!=['0','0'] for line in config.splitlines())
   for c in cues:
    role=c['role'];v,p,speed=roles[role];fn=Path(c['file']).name;raw=Path(tmp)/fn;text=c['text'];maxd=c['maximum_seconds']-.18
    if c['language']=='id-ID':text=text.replace('EX 2026','E X dua nol dua enam').replace('CGK','C G K').replace('OCC','O C C').replace('FAC','F A C')
    for _ in range(4):
-    run('espeak','-v',v,'-p',str(p),'-s',str(speed),'-a','110','-w',str(raw),text);sr,x=wavfile.read(raw);d=len(x)/sr
+    run('espeak',f'--path={tmp}','-v',v,'-p',str(p),'-s',str(speed),'-a','110','-w',str(raw),text);sr,x=wavfile.read(raw);d=len(x)/sr
     if d<=maxd:break
     speed=math.ceil(speed*d/maxd*1.015)
-   radio=role in ['atc','copilot','station_mgr'];band='highpass=f=310,lowpass=f=3100' if radio else 'highpass=f=90,lowpass=f=6800' if role=='narrator' else 'highpass=f=190,lowpass=f=4800'
-   f=band+',acompressor=threshold=0.10:ratio=3:attack=8:release=70';f+=f',atempo={d/maxd:.5f}' if d>maxd else ''
+   radio=role in ['atc','copilot','station_mgr'];band='highpass=f=180,lowpass=f=4200' if radio else 'highpass=f=85,lowpass=f=8000' if role=='narrator' else 'highpass=f=120,lowpass=f=6000'
+   f=band+',acompressor=threshold=0.12:ratio=2:attack=10:release=90';f+=f',atempo={d/maxd:.5f}' if d>maxd else ''
    wav=VOICE/fn;run('ffmpeg','-y','-v','error','-i',str(raw),'-af',f,'-ar',str(SR),'-ac','1','-c:a','pcm_s16le',str(wav));_,x=wavfile.read(wav);x=x.astype(np.float32)/32768
    x=peak(x,.68);x*=env(tt(len(x)/SR),len(x)/SR,.008,.02);wavfile.write(wav,SR,np.int16(x*32767));assert len(x)/SR<=c['maximum_seconds'];out.append((c,x));print('voice',c['scene'],len(x)/SR,flush=True)
  return out
 
+def mix_existing_stems(voice):
+ # Rebuild only the optional offline reference mix. The five approved source MP3s
+ # are read, never rewritten. Live browser mixing is unchanged.
+ mix=zeros();duck=np.ones(N,np.float32)
+ for c,x in voice:
+  put(mix,c['start_seconds'],x,.88);i=round(c['start_seconds']*SR);duck[i:min(N,i+len(x))]=.58
+ sos=signal.butter(1,2,fs=SR,output='sos');duck=signal.sosfilt(sos,duck,zi=signal.sosfilt_zi(sos))[0].astype(np.float32)
+ for name,g in [('music-score',.82),('ambience',.48),('weather',.72),('sound-effects',.86),('human-atmosphere',.67)]:
+  path=OUT/(name+'-review.mp3')
+  raw=sp.check_output(['ffmpeg','-v','error','-i',str(path),'-ar',str(SR),'-ac','2','-f','f32le','-'])
+  a=np.frombuffer(raw,np.float32).reshape(-1,2)
+  if len(a)<N-32:raise ValueError('Incomplete review stem: '+str(path))
+  n=min(N,len(a));gain=duck if name=='music-score' else (.75+.25*duck);mix[:n]+=a[:n]*g*gain[:n,None]
+  del a,raw
+ mix*=min(1,.89/max(float(np.max(np.abs(mix))),1e-9))
+ path=OUT/'sound-design-mix-review.mp3'
+ with tempfile.TemporaryDirectory() as tmp:
+  wav=Path(tmp)/'mix.wav';wavfile.write(wav,SR,np.int16(np.clip(mix,-1,1)*32767));run('ffmpeg','-y','-v','error','-i',str(wav),'-ar','48000','-b:a','128k',str(path))
+
 if __name__=='__main__':
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--voice-only',action='store_true',help='Regenerate dry dialogue only, preserving all existing sound stems byte-for-byte');args=parser.parse_args()
+ if args.voice_only:
+  mix_existing_stems(voice_files());raise SystemExit(0)
  items=[('music-score-review',score,.48,.82),('ambience-review',ambience,.25,.48),('weather-review',weather,.35,.72),('sound-effects-review',effects,.65,.86),('human-atmosphere-review',human,.32,.67)]
  voice=voice_files();v=zeros();duck=np.ones(N,np.float32)
  for c,x in voice:
