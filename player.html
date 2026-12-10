@@ -29,7 +29,7 @@
           <video id="sceneVideoLayer" class="film-media hidden" muted playsinline preload="metadata"></video>
           <img id="foregroundLayer" class="film-foreground hidden" alt="" />
           <canvas id="fxOverlayCanvas" class="fx-layer" width="1280" height="720" aria-hidden="true"></canvas>
-          <div id="missingMedia" class="missing-media hidden"><span>TECHNICAL PREVIEW</span><strong id="missingTitle"></strong><small id="missingPath"></small></div>
+          <div id="missingMedia" class="missing-media hidden"><span>MEDIA UNAVAILABLE</span><strong id="missingTitle"></strong><small id="missingPath"></small></div>
           <div id="filmCaption" class="film-caption hidden"></div>
           <div id="filmDisclaimer" class="film-disclaimer">Video ini merupakan dramatisasi fiktif yang disusun khusus untuk kepentingan simulasi dan pelatihan. Tidak merepresentasikan kejadian penerbangan yang sebenarnya.</div>
         </div>
@@ -78,6 +78,7 @@
 
       <div class="player-footer-bar">
         <div class="playback-info"><span id="currentShot">Standby</span><span id="hudElapsed">00:00 / 02:30</span></div>
+        <p id="previewMediaStatus" class="preview-media-status hidden" role="status"></p>
         <input type="range" class="playback-seek" id="simSeek" min="0" max="150" step="0.1" value="0" aria-label="Playback position" disabled />
         <div class="footer-controls">
           <div class="control-left">

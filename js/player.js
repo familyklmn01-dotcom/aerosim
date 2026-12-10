@@ -13,6 +13,8 @@
   const canvas = $("fxOverlayCanvas"), ctx = canvas.getContext("2d");
   const available = new Set();
   const missing = new Set();
+  const probeFailures = new Map();
+  let previewSummary = "";
   let checked = false, ready = false, technical = false, state = "standby", elapsed = 0, origin = 0, frame = 0;
   let scrubbing = false, resumeAfterScrub = false;
   seek.max = String(limit);
@@ -42,16 +44,28 @@
     seek.value = String(elapsed);
     seek.style.setProperty("--played", `${elapsed/limit*100}%`);
     seek.setAttribute("aria-valuetext", `${mmss(elapsed)} of ${mmss(limit)}`);
+    hide("previewMediaStatus", !(admin && technical));
+    text("previewMediaStatus", previewSummary);
     text("currentShot", state === "standby" ? "Standby" : state === "ended" ? "Complete" : active ? `Scene ${String(active.id).padStart(2,"0")} · ${state === "paused" ? "Paused" : technical ? (mediaFor(active)!==active.media ? "Review Footage" : "Technical Preview") : "Cinema"}` : "Complete");
   }
-  // HEAD detects absent files and SPA HTML rewrites; actual decode errors are handled by media elements.
+  // Some static hosts reject HEAD or return incomplete metadata. Retry with a ranged GET.
+  // Reject HTML rewrites; do not treat an HTTP 200 alone as successful media delivery.
   async function probe(src, kind) {
-    const ac = new AbortController(); const timer = setTimeout(() => ac.abort(), 8000);
-    try {
-      const res = await fetch(src, {method:"HEAD", cache:"no-store", signal:ac.signal});
-      const type = (res.headers.get("content-type") || "").toLowerCase();
-      return res.ok && (type.startsWith(kind + "/") || type.includes("octet-stream")) && res.headers.get("content-length") !== "0";
-    } catch (_) { return false; } finally { clearTimeout(timer); }
+    async function attempt(method) {
+      const ac = new AbortController(); const timer = setTimeout(() => ac.abort(), 8000);
+      try {
+        const res = await fetch(src, {method, cache:"no-store", signal:ac.signal, ...(method === "GET" ? {headers:{Range:"bytes=0-63"}} : {})});
+        const type = (res.headers.get("content-type") || "").toLowerCase();
+        const valid = res.ok && (type.startsWith(kind + "/") || type.includes("octet-stream")) && res.headers.get("content-length") !== "0";
+        if (!valid) probeFailures.set(src, `${method}: HTTP ${res.status ?? "unknown"}, ${type || "no content type"}`);
+        if (method === "GET" && res.body) res.body.cancel().catch(()=>{});
+        return valid;
+      } catch (e) { probeFailures.set(src, `${method}: ${e.name || "request failed"}`); return false; }
+      finally { clearTimeout(timer); }
+    }
+    const ok = await attempt("HEAD") || await attempt("GET");
+    if (ok) probeFailures.delete(src);
+    return ok;
   }
   async function inspectMedia() {
     const list = new Map();
@@ -71,11 +85,18 @@
       if (await probe(src,item.kind)) available.add(src); else if (item.required) missing.add(src);
     }}
     await Promise.all(Array.from({length:6},worker));
+    const visibleShots = shots.filter(s=>s.start<limit);
+    const visualCount = visibleShots.filter(s=>available.has(s.media)||(admin&&s.reviewMedia&&available.has(s.reviewMedia))).length;
+    const stemCount = tracks.filter(t=>available.has(t.src)||(admin&&t.reviewSrc&&available.has(t.reviewSrc))).length;
+    const voiceShots=visibleShots.filter(s=>s.voice);
+    const voiceCount=voiceShots.filter(s=>available.has(s.voice)).length;
+    previewSummary = `Media check: ${visualCount}/${visibleShots.length} visuals · ${stemCount}/${tracks.length} sound tracks · ${voiceCount}/${voiceShots.length} dialogue files. ${voiceCount===0 ? "Subtitles are not recorded dialogue." : ""}`;
     checked = true; ready = missing.size === 0; mixer.configure(available);
     setStartEnabled(ready);
     hide("btnTechnicalPreview", !(admin && !ready));
     text("assetStatus", ready ? "Production media found. Playback ready; decoding will be checked during playback." : `${missing.size} required media file(s) missing. ${admin ? "Technical Preview is available; production playback and scheduling are disabled." : "Preview unavailable."}`);
-    $("assetStatus").title = [...missing].join("\n");
+    if (admin && !ready) $("assetStatus").textContent += ` ${previewSummary}`;
+    $("assetStatus").title = [...probeFailures].map(([path,reason])=>`${path}: ${reason}`).join("\n");
   }
   function halt() { cancelAnimationFrame(frame); frame = 0; mixer.stop(); videoEpoch++; videoPending = false; video.pause(); }
   function fault(message) {
@@ -95,7 +116,7 @@
   }
   function showMissing(s) {
     hide("sceneImageLayer"); hide("sceneVideoLayer"); hide("foregroundLayer");
-    text("missingTitle",s.shot); text("missingPath",s.media); hide("missingMedia",false);
+    text("missingTitle",s.shot); text("missingPath",`${mediaFor(s)} — ${probeFailures.get(mediaFor(s)) || "Media unavailable or could not be decoded."}`); hide("missingMedia",false);
   }
   function setScene(s) {
     active = s; videoEpoch++; videoPending = false; video.pause();

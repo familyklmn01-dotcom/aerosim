@@ -379,3 +379,6 @@
 
 /* Media readiness controls stay visibly disabled until verification finishes. */
 .standby-actions button:disabled, .admin-panel button:disabled { opacity: .48; cursor: not-allowed; }
+
+/* Technical preview media diagnostics, outside the film frame. */
+.preview-media-status { font-size: .75rem; color: var(--text-muted); margin: 0 0 .5rem; overflow-wrap: anywhere; }
