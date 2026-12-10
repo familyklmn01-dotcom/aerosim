@@ -24,8 +24,8 @@ with sync_playwright() as p:
  const Native=window.Audio;window.testAudio=[];window.Audio=function(){const a=new Native();testAudio.push(a);return a;};
  }''',assets)
  for n in ['scn01-timeline.js','audio-engine.js','flight-geometry.js','flight-engine.js','player.js']:page.add_script_tag(content=(r/'js'/n).read_text())
- page.locator('#btnTechnicalPreview').wait_for(state='visible');status=page.locator('#assetStatus').inner_text();assert 'Visual reconstruction active (8 scenes)' in status,status;assert '15/15 visuals · 3/5 sound tracks · 0/12 dialogue files' in status,status
- assert page.locator('#btnSetSchedule').is_disabled();print('PASS actual flight renderer initialization:',status.split('Visual reconstruction active (8 scenes) — ')[-1],'; native inventory and production/scheduler gate',flush=True)
+ page.locator('#btnTechnicalPreview').wait_for(state='visible');status=page.locator('#assetStatus').inner_text();assert 'Visual reconstruction active (5 scenes); original opening video restored' in status,status;assert '15/15 visuals · 5/5 sound tracks · 0/12 dialogue files' in status,status
+ assert page.locator('#btnSetSchedule').is_disabled();print('PASS actual flight renderer initialization:',status.split('Visual reconstruction active (5 scenes); original opening video restored — ')[-1],'; native inventory and production/scheduler gate',flush=True)
  page.locator('#btnTechnicalPreview').click();page.wait_for_function('testAudio.slice(1,4).every(a=>a.readyState>=2 && !a.paused)');page.locator('#btnTogglePlayPause').click();bar=page.locator('#simSeek')
  assert page.evaluate('testAudio.every(a=>a.paused)');capture_dir=os.environ.get('AERO_CAPTURE_DIR');shots=[]
  def seek(v):
@@ -38,7 +38,8 @@ with sync_playwright() as p:
   return hashval
  for sec,tag in [(2,'01-opening'),(11,'02-ident'),(17,'03-title'),(23.5,'04-pushback'),(27.2,'04-roll'),(32.7,'04-climb'),(39,'05-wing'),(50.8,'06-copilot'),(79.5,'09-approach-early'),(86.5,'09-approach-late'),(88.7,'09-last-cockpit'),(89.3,'10-airframe-pass'),(89.8,'10-airframe-clear'),(90.4,'10-stationary-hold'),(93,'10-camera'),(95.3,'10-wide'),(96.6,'10-wide-mid'),(97.5,'10-exterior'),(98.8,'10-edge'),(100.7,'11-aftermath'),(114,'12-response'),(124,'13-manager'),(138,'14-ecc'),(148,'15-close')]:
   shots.append(capture(sec,tag));print('PASS seek',sec,tag,flush=True)
- assert len(set(shots[:16]))==16
+ # Opening is native MP4 again; its empty FX canvas is intentionally shared.
+ assert len(set(shots[3:16]))==13
  a=capture(84.5,'09-repeat-a');bhash=capture(84.5,'09-repeat-b');assert a==bhash,'deterministic canvas seek'
  assert page.evaluate('''()=>{const f=window.AeroFlightSample,dist=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));const a=f(9,10),b=f(10,0),c=f(10,4.7),d=f(10,4.8),e=f(10,8.8);return f(4,4).pos[0]<f(4,2.6).pos[0]&&f(4,12).pos[2]>f(4,6).pos[2]&&f(9,0).pos[2]>a.pos[2]&&b.pos[2]>f(10,3).pos[2]&&!f(5,3).terrain&&!f(6,3).terrain&&a.cockpit&&f(9,9.9).cockpit&&dist(a.cam,b.cam)<.001&&dist(b.cam,c.cam)<.001&&c.pos[0]>b.pos[0]&&dist(d.cam,e.cam)<.001&&e.pos[0]>d.pos[0]&&dist(d.target,e.target)>1;}'''), 'R02 stationary camera and approach continuity'
  # Real Fullscreen API; verify the film itself owns viewport, controls overlay rather than reserve height.

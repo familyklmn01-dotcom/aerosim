@@ -163,14 +163,15 @@
       reviewMedia: i===0 ? "assets/review/shot_01_opening_review.mp4" : i===1 ? "assets/review/shot_02_ident_review.mp4" : i===3 ? "assets/review/shot_04_departure_review.mp4" : i===9 ? "assets/review/shot_10_incident_review.mp4" : null,
       foreground: [5,6,9,13].includes(i+1) ? `assets/media/${key}_foreground.png` : null,
       voice: cue.audioFile ? `assets/audio/${cue.audioFile}` : null,
+      reviewVoice: cue.audioFile ? `assets/review/audio/dialogue/${cue.audioFile}` : null,
       radio: ["atc","copilot","station_ops","station_mgr","ecc"].includes(cue.role) };
   });
   const tracks = [
-    {id:"music",src:"assets/audio/music-score.mp3",gain:0.48},
-    {id:"ambience",src:"assets/audio/ambience.mp3",reviewSrc:"assets/review/audio/ambience-review.mp3",gain:0.52},
-    {id:"weather",src:"assets/audio/weather.mp3",reviewSrc:"assets/review/audio/weather-review.mp3",gain:0.55},
-    {id:"effects",src:"assets/audio/sound-effects.mp3",reviewSrc:"assets/review/audio/sound-effects-review.mp3",gain:0.65},
-    {id:"human",src:"assets/audio/human-atmosphere.mp3",gain:0.46}
+    {id:"music",src:"assets/audio/music-score.mp3",reviewSrc:"assets/review/audio/music-score-review.mp3",gain:0.48,reviewGain:0.82},
+    {id:"ambience",src:"assets/audio/ambience.mp3",reviewSrc:"assets/review/audio/ambience-review.mp3",gain:0.52,reviewGain:0.48},
+    {id:"weather",src:"assets/audio/weather.mp3",reviewSrc:"assets/review/audio/weather-review.mp3",gain:0.55,reviewGain:0.72},
+    {id:"effects",src:"assets/audio/sound-effects.mp3",reviewSrc:"assets/review/audio/sound-effects-review.mp3",gain:0.65,reviewGain:0.86},
+    {id:"human",src:"assets/audio/human-atmosphere.mp3",reviewSrc:"assets/review/audio/human-atmosphere-review.mp3",gain:0.46,reviewGain:0.67}
   ];
   window.AeroTimeline = Object.freeze({duration:150, teaser:25, shots, tracks});
 })();

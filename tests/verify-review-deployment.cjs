@@ -2,7 +2,7 @@
 const fs=require('node:fs');const path=require('node:path');
 global.window={};require(path.resolve('js/scn01-timeline.js'));
 const t=window.AeroTimeline;
-const groups={visuals:t.shots.map(s=>s.reviewMedia||s.media),sound:t.tracks.filter(x=>x.reviewSrc).map(x=>x.reviewSrc)};
+const groups={visuals:t.shots.map(s=>s.reviewMedia||s.media),sound:t.tracks.filter(x=>x.reviewSrc).map(x=>x.reviewSrc),draftDialogue:t.shots.filter(s=>s.reviewVoice).map(s=>s.reviewVoice)};
 let missing=[];
 for(const [label,files] of Object.entries(groups)){
   let count=0;

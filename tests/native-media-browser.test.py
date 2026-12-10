@@ -30,7 +30,7 @@ with sync_playwright() as p:
   const Native=window.Audio;window.testAudio=[];window.Audio=function(){const a=new Native();testAudio.push(a);return a;};
  }''',assets)
  for n in ['scn01-timeline.js','audio-engine.js','player.js']:page.add_script_tag(content=(r/'js'/n).read_text())
- page.locator('#btnTechnicalPreview').wait_for(state='visible');status=page.locator('#assetStatus').inner_text();assert '15/15 visuals · 3/5 sound tracks · 0/12 dialogue files' in status,status;print('PASS all fetch requests failed; native decoders recover 15 visuals and 3 stems',flush=True)
+ page.locator('#btnTechnicalPreview').wait_for(state='visible');status=page.locator('#assetStatus').inner_text();assert '15/15 visuals · 5/5 sound tracks · 0/12 dialogue files' in status,status;print('PASS all fetch requests failed; native decoders recover 15 visuals and 5 stems',flush=True)
  assert page.evaluate('fetchCount>0');assert page.locator('#btnSetSchedule').is_disabled()
  page.locator('#btnTechnicalPreview').click();page.wait_for_function('document.querySelector("#sceneVideoLayer").readyState>=2 && testAudio.slice(1,4).every(a=>a.readyState>=2 && !a.paused)');page.locator('#btnTogglePlayPause').click();bar=page.locator('#simSeek')
  for s in t['shots']:

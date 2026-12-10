@@ -117,6 +117,7 @@
       if (admin && s.reviewMedia) list.set(s.reviewMedia,{kind:"video",required:false});
       if (s.foreground) list.set(s.foreground,{kind:"image",required:false});
       if (s.voice) list.set(s.voice,{kind:"audio",required:true});
+      if (admin && s.reviewVoice) list.set(s.reviewVoice,{kind:"audio",required:false});
     }
     for (const t of tracks) {
       list.set(t.src, {kind:"audio",required:true});
@@ -134,8 +135,9 @@
     const stemCount = tracks.filter(t=>available.has(t.src)||(admin&&t.reviewSrc&&available.has(t.reviewSrc))).length;
     const voiceShots=visibleShots.filter(s=>s.voice);
     const voiceCount=voiceShots.filter(s=>available.has(s.voice)).length;
-    previewSummary = `Media check: ${visualCount}/${visibleShots.length} visuals · ${stemCount}/${tracks.length} sound tracks · ${voiceCount}/${voiceShots.length} dialogue files. ${voiceCount===0 ? "Subtitles are not recorded dialogue." : ""}`;
-    if (flight) previewSummary += flight.ready ? ` · Visual reconstruction active (8 scenes) — ${flight.mesh.backend}.` : ` · Flight reconstruction unavailable: ${flight.error}`;
+    const draftVoiceCount=voiceShots.filter(s=>!available.has(s.voice)&&admin&&s.reviewVoice&&available.has(s.reviewVoice)).length;
+    previewSummary = `Media check: ${visualCount}/${visibleShots.length} visuals · ${stemCount}/${tracks.length} sound tracks · ${voiceCount}/${voiceShots.length} dialogue files. ${draftVoiceCount ? `${draftVoiceCount}/${voiceShots.length} offline synthetic draft voices (Admin review only).` : voiceCount===0 ? "Subtitles are not recorded dialogue." : ""}`;
+    if (flight) previewSummary += flight.ready ? ` · Visual reconstruction active (5 scenes); original opening video restored — ${flight.mesh.backend}.` : ` · Flight reconstruction unavailable: ${flight.error}`;
     checked = true; ready = missing.size === 0; mixer.configure(available);
     setStartEnabled(ready);
     hide("btnTechnicalPreview", !(admin && !ready));
@@ -244,10 +246,10 @@
       if (!flight.paint(ctx,s.id,offset,sec,force||changed)) ctx.clearRect(0,0,canvas.width,canvas.height);
     } else { syncVideo(s,offset,force||changed); paintFX(s,sec,p); }
     const v=mixer.voice.el;
-    const captionEnd=(mixer.voice.src===s.voice&&Number.isFinite(v.duration))?v.duration:Math.min(s.end-s.start,Math.max(3,s.text.length/15));
+    const captionEnd=(mixer.voice.src===mixer.voiceFor(s) && !!mixer.voice.src&&Number.isFinite(v.duration))?v.duration:Math.min(s.end-s.start,Math.max(3,s.text.length/15));
     const subtitle=!!s.voice && offset<captionEnd && $("chkSubtitles").checked;
     text("filmCaption", subtitle?s.text:""); hide("filmCaption",!subtitle);
-    mixer.sync(sec,s,force||changed); updateControls();
+    mixer.sync(sec,s,force); updateControls();
   }
   function tick(now) {
     if(state!=="playing")return;
@@ -320,8 +322,8 @@
   });
   $("btnFullscreen").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await wrapper.requestFullscreen();}catch(e){text("currentShot","Fullscreen unavailable in this browser.");}};
   document.addEventListener("keydown",e=>{if(document.fullscreenElement===wrapper&&e.code==="Space"&&!e.repeat&&!/^(INPUT|BUTTON|A|SELECT|TEXTAREA)$/.test(e.target?.tagName||"")){e.preventDefault();toggle();}});
-  $("chkBacksound").onchange=e=>{mixer.musicEnabled=e.target.checked;if(state==="playing")mixer.sync(elapsed,shotAt(elapsed),true);};
-  $("chkVoiceSynth").onchange=e=>{mixer.voiceEnabled=e.target.checked;if(state==="playing")mixer.sync(elapsed,shotAt(elapsed),true);};
+  $("chkBacksound").onchange=e=>{mixer.musicEnabled=e.target.checked;if(state==="playing")mixer.sync(elapsed,shotAt(elapsed),false);};
+  $("chkVoiceSynth").onchange=e=>{mixer.voiceEnabled=e.target.checked;if(state==="playing")mixer.sync(elapsed,shotAt(elapsed),false);};
   $("chkSubtitles").onchange=()=>{if(active&&state!=="standby")render(elapsed);};
   if(admin){
     document.querySelectorAll(".tab-btn").forEach(btn=>btn.onclick=()=>{mode=btn.dataset.mode;document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b===btn));hide("modeMinutesBox",mode!=="minutes");hide("modeExactBox",mode!=="exact");});

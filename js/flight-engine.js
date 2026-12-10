@@ -8,7 +8,7 @@
   const add=(a,b)=>a.map((x,i)=>x+b[i]), sub=(a,b)=>a.map((x,i)=>x-b[i]), mix=(a,b,t)=>a.map((x,i)=>L(x,b[i],t));
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0), unit=a=>{const d=Math.hypot(...a)||1;return a.map(x=>x/d);};
   const random=n=>{const x=Math.sin(n*127.1+19.3)*43758.5453;return x-Math.floor(x);};
-  const ids=new Set([1,2,3,4,5,6,9,10]);
+  const ids=new Set([4,5,6,9,10]);
   const pth='assets/review/flight/';
   function sample(id,t) {
     let pos=[0,0,160], cam=[60,-70,175], target=pos.slice(), pitch=0, yaw=0, roll=0, gear=false, terrain=false, airport=false, storm=false, phase='Cruise', cockpit=false, exteriorBlend=0, fov=39, tug=false, arrival=false, cameraHold=false, view='tracking';
