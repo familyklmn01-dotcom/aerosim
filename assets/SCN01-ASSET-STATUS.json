@@ -1,5 +1,5 @@
 {
-  "scenario": "SCN-01 / EX 2026 / DPS\u2013CGK",
+  "scenario": "SCN-01 / EX 2026 / DPS–CGK",
   "duration_seconds": 150,
   "visuals": [
     {
@@ -150,22 +150,22 @@
       ],
       "review_duration_seconds": 11,
       "review_status": "admin_technical_preview_only",
-      "review_method": "Two fictional photographic exterior angles, camera drift, cutaway to the existing low-resolution aftermath reference; no actual orbit, overrun or impact animation"
+      "review_method": "Two fictional photographic exterior angles, camera drift, cutaway to the new Scene 11 aftermath plate; no actual orbit, overrun or impact animation"
     },
     {
       "scene": 11,
       "start": 100,
       "end": 111,
       "file": "assets/media/shot_11.png",
-      "status": "review_reference_only",
+      "status": "review",
       "dimensions": [
-        832,
-        468
+        1672,
+        941
       ],
-      "source": "Original storyboard PDF embedded reference; framed for review, not native Full HD",
+      "source": "New fictional AI-generated incident aftermath plate, non-graphic; native resolution, not Full HD",
       "native_source_dimensions": [
-        286,
-        266
+        1672,
+        941
       ]
     },
     {
@@ -324,15 +324,16 @@
       "status": "missing"
     }
   ],
-  "review_revision": "Sound Design Review 01",
+  "review_revision": "Integrated Cinematic Review 01",
   "release_ready": false,
   "notes": [
-    "All 11 picture slots have review assets; Scenes 11 and 12 retain low-resolution PDF references; Scene 03 is a resampled cloud title plate.",
+    "All 11 picture slots have review assets; Scene 12 retains a low-resolution PDF reference; Scene 03 is a resampled cloud title plate.",
     "Four approved production MP4s and seventeen audio files remain missing. Scenes 01, 02, 04 and 10 have Admin Technical Preview alternatives; these do not count toward production readiness.",
     "Scene 04 review: fictional Bali-inspired apron, ground-handling detail crop and airborne composite. No actual boarding, pushback or runway rotation footage; airframe model remains unchanged.",
     "All dialogue, timings and production filenames unchanged.",
     "No paid API dependencies added.",
-    "Scene 10 is a non-graphic editorial photo sequence, not the approved 3D overrun/orbit animation; Scene 11 and 12 still require higher-resolution replacements.",
-    "Three audio stem slots have optional Admin Technical Preview sketches only; 12 production dialogues, 5 production stems and 4 production clips are still missing. No human distress, music or voice substitute bundled. Offline mastering tool tested with disposable noise fixtures; local neural synthesis untested because models and network download unavailable."
+    "Scene 10 is a non-graphic editorial photo sequence, not the approved 3D overrun/orbit animation; Scene 11 has a new native 1672x941 review plate; Scene 12 still needs a higher-resolution replacement.",
+    "Three audio stem slots have optional Admin Technical Preview sketches only; 12 production dialogues, 5 production stems and 4 production clips are still missing. No human distress, music or voice substitute bundled. Offline mastering tool tested with disposable noise fixtures; local neural synthesis untested because models and network download unavailable.",
+    "Offline integrated review export uses 15 visual review slots and three procedural audio stems; subtitles are unrecorded storyboard dialogue, optional. Four production clips and seventeen production audio files still missing; release_ready remains false."
   ]
 }

@@ -6,9 +6,9 @@
 |---|---|
 | 0–4.4 s | Newly generated fictional exterior plate A; restrained camera drift. |
 | 4.4–8.8 s | Cut to independently generated exterior plate B, followed by a gradual dip in luminance. |
-| 8.8–11 s | Reveal the existing storyboard-derived aftermath plate, which continues at Scene 11. |
+| 8.8–11 s | Reveal the current Scene 11 aftermath plate, which continues at Scene 11. |
 
-Both generated exterior plates are 1672×941 native pixels; aircraft shape and indigo/white livery are similar, not identical 3D geometry. The planes do not move physically; changes in camera framing and editorial cuts do not recreate the approved continuous orbit. The physical overrun and impact are omitted from this interim review, not represented as completed. No graphic casualties. Scene 11/12 reference images remain low resolution. A rejected cockpit generation is excluded. No change to the existing GLB model, approved storyboard, runtime effects, seek controls, portal, authentication or scheduling.
+Both generated exterior plates are 1672×941 native pixels; aircraft shape and indigo/white livery are similar, not identical 3D geometry. The planes do not move physically; changes in camera framing and editorial cuts do not recreate the approved continuous orbit. The physical overrun and impact are omitted from this interim review, not represented as completed. No graphic casualties. Job 07 replaces Scene 11 with a native 1672×941 fictional review plate; Scene 12 remains low resolution. A rejected cockpit generation is excluded. No change to the existing GLB model, approved storyboard, runtime effects, seek controls, portal, authentication or scheduling.
 
 The 11-second H.264 review video is silent, 1280×720, 24 fps. Use Admin → Technical Preview, seek to 01:29. Production path `assets/media/shot_10.mp4` remains absent. Technical Preview mapping is not security/access control of static files. Production and Guest readiness gates remain unchanged. All four required production videos and 17 required audio files remain missing.
 
