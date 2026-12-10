@@ -167,9 +167,9 @@
   });
   const tracks = [
     {id:"music",src:"assets/audio/music-score.mp3",gain:0.48},
-    {id:"ambience",src:"assets/audio/ambience.mp3",gain:0.52},
-    {id:"weather",src:"assets/audio/weather.mp3",gain:0.55},
-    {id:"effects",src:"assets/audio/sound-effects.mp3",gain:0.65},
+    {id:"ambience",src:"assets/audio/ambience.mp3",reviewSrc:"assets/review/audio/ambience-review.mp3",gain:0.52},
+    {id:"weather",src:"assets/audio/weather.mp3",reviewSrc:"assets/review/audio/weather-review.mp3",gain:0.55},
+    {id:"effects",src:"assets/audio/sound-effects.mp3",reviewSrc:"assets/review/audio/sound-effects-review.mp3",gain:0.65},
     {id:"human",src:"assets/audio/human-atmosphere.mp3",gain:0.46}
   ];
   window.AeroTimeline = Object.freeze({duration:150, teaser:25, shots, tracks});

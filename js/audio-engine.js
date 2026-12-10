@@ -13,12 +13,20 @@
       this.all = [...this.tracks, this.voice];
       for (const t of this.all) {
         t.el.preload = "metadata";
-        t.el.addEventListener("error", () => { if (t.wanted) this.onError(`Audio unavailable: ${t.src}`); });
+        t.el.addEventListener("error", () => { if (t.wanted) this.onError(`Audio unavailable: ${t.selectedSrc || t.src}`); });
       }
     }
     configure(available) {
       this.available = available;
-      for (const t of this.tracks) if (available.has(t.src)) t.el.src = t.src;
+      this.setReviewMode(false);
+    }
+    setReviewMode(review) {
+      for (const t of this.tracks) {
+        const selected = this.available.has(t.src) ? t.src : review && t.reviewSrc && this.available.has(t.reviewSrc) ? t.reviewSrc : null;
+        if (t.selectedSrc === selected) continue;
+        t.el.pause(); t.wanted = false; t.pending = false; t.selectedSrc = selected;
+        if (selected) t.el.src = selected; else { t.el.removeAttribute("src"); t.el.load(); }
+      }
     }
     stop() {
       this.active = false; this.epoch++;
@@ -44,7 +52,7 @@
           }).catch(err => {
             if (epoch !== this.epoch) return;
             t.pending = false;
-            if (t.wanted && err.name !== "AbortError") this.onError(`Audio playback blocked: ${t.src}. Press Resume to retry.`);
+            if (t.wanted && err.name !== "AbortError") this.onError(`Audio playback blocked: ${t.selectedSrc || t.src}. Press Resume to retry.`);
           });
         }
       } else { el.pause(); }
@@ -64,7 +72,7 @@
         const duck = voiceActive ? (t.id === "music" ? .38 : .66) : 1;
         const target = t.gain * duck;
         const gain = force ? target : t.el.volume + (target - t.el.volume) * .12;
-        this.syncElement(t, sec, this.musicEnabled && this.available.has(t.src), gain, force);
+        this.syncElement(t, sec, this.musicEnabled && !!t.selectedSrc, gain, force);
       }
     }
   }

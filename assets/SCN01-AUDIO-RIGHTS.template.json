@@ -1,0 +1,127 @@
+{
+  "recordings/acted-distant-distress.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "recordings/aircraft-cabin.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "recordings/closing-music.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "recordings/control-room.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "recordings/emergency-vehicles.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "recordings/engine.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "recordings/incident-rumble.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "recordings/opening-music.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "recordings/radio-click.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "recordings/rain-thunder.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "recordings/tension-music.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "recordings/terminal.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "recordings/whoosh.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "voice/SCN01_03_NARRATOR_ID.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "voice/SCN01_04_NARRATOR_ID.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "voice/SCN01_05_ATC_EN.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "voice/SCN01_06_COPILOT_EN.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "voice/SCN01_07_ATC_EN.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "voice/SCN01_08_OPS_ID.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "voice/SCN01_09_COPILOT_EN.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "voice/SCN01_11_NARRATOR_ID.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "voice/SCN01_12_ATC_EN.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "voice/SCN01_13_STATION_MGR_ID.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "voice/SCN01_14_ECC_ID.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "voice/SCN01_15_NARRATOR_ID.wav": {
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  }
+}

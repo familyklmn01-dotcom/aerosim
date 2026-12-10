@@ -1,0 +1,195 @@
+[
+  {
+    "file": "music-score.mp3",
+    "events": [
+      {
+        "source": "recordings/opening-music.wav",
+        "start": 0,
+        "end": 34,
+        "gain_db": -10,
+        "fade": 2,
+        "loop": false
+      },
+      {
+        "source": "recordings/tension-music.wav",
+        "start": 34,
+        "end": 99,
+        "gain_db": -13,
+        "fade": 2,
+        "loop": false
+      },
+      {
+        "source": "recordings/closing-music.wav",
+        "start": 135,
+        "end": 150,
+        "gain_db": -14,
+        "fade": 2,
+        "loop": false
+      }
+    ]
+  },
+  {
+    "file": "ambience.mp3",
+    "events": [
+      {
+        "source": "recordings/terminal.wav",
+        "start": 20,
+        "end": 28.5,
+        "gain_db": -13,
+        "fade": 1,
+        "loop": true
+      },
+      {
+        "source": "recordings/aircraft-cabin.wav",
+        "start": 28.5,
+        "end": 57,
+        "gain_db": -14,
+        "fade": 1,
+        "loop": true
+      },
+      {
+        "source": "recordings/control-room.wav",
+        "start": 57,
+        "end": 79,
+        "gain_db": -19,
+        "fade": 1,
+        "loop": true
+      },
+      {
+        "source": "recordings/aircraft-cabin.wav",
+        "start": 79,
+        "end": 100,
+        "gain_db": -13,
+        "fade": 1,
+        "loop": true
+      },
+      {
+        "source": "recordings/control-room.wav",
+        "start": 135,
+        "end": 145,
+        "gain_db": -19,
+        "fade": 1,
+        "loop": true
+      }
+    ]
+  },
+  {
+    "file": "weather.mp3",
+    "events": [
+      {
+        "source": "recordings/rain-thunder.wav",
+        "start": 34,
+        "end": 57,
+        "gain_db": -16,
+        "fade": 2,
+        "loop": true
+      },
+      {
+        "source": "recordings/rain-thunder.wav",
+        "start": 79,
+        "end": 135,
+        "gain_db": -12,
+        "fade": 2,
+        "loop": true
+      }
+    ]
+  },
+  {
+    "file": "sound-effects.mp3",
+    "events": [
+      {
+        "source": "recordings/whoosh.wav",
+        "start": 7,
+        "end": 8,
+        "gain_db": -17,
+        "fade": 0.1,
+        "loop": false
+      },
+      {
+        "source": "recordings/engine.wav",
+        "start": 28.5,
+        "end": 34,
+        "gain_db": -12,
+        "fade": 0.5,
+        "loop": true
+      },
+      {
+        "source": "recordings/radio-click.wav",
+        "start": 34,
+        "end": 34.25,
+        "gain_db": -19,
+        "fade": 0.03,
+        "loop": false
+      },
+      {
+        "source": "recordings/radio-click.wav",
+        "start": 45,
+        "end": 45.25,
+        "gain_db": -19,
+        "fade": 0.03,
+        "loop": false
+      },
+      {
+        "source": "recordings/radio-click.wav",
+        "start": 57,
+        "end": 57.25,
+        "gain_db": -19,
+        "fade": 0.03,
+        "loop": false
+      },
+      {
+        "source": "recordings/radio-click.wav",
+        "start": 79,
+        "end": 79.25,
+        "gain_db": -19,
+        "fade": 0.03,
+        "loop": false
+      },
+      {
+        "source": "recordings/radio-click.wav",
+        "start": 111,
+        "end": 111.25,
+        "gain_db": -19,
+        "fade": 0.03,
+        "loop": false
+      },
+      {
+        "source": "recordings/radio-click.wav",
+        "start": 120,
+        "end": 120.25,
+        "gain_db": -19,
+        "fade": 0.03,
+        "loop": false
+      },
+      {
+        "source": "recordings/incident-rumble.wav",
+        "start": 99,
+        "end": 102,
+        "gain_db": -13,
+        "fade": 0.3,
+        "loop": false
+      },
+      {
+        "source": "recordings/emergency-vehicles.wav",
+        "start": 101,
+        "end": 135,
+        "gain_db": -17,
+        "fade": 2,
+        "loop": true
+      }
+    ]
+  },
+  {
+    "file": "human-atmosphere.mp3",
+    "events": [
+      {
+        "source": "recordings/acted-distant-distress.wav",
+        "start": 102,
+        "end": 120,
+        "gain_db": -23,
+        "fade": 2,
+        "loop": true
+      }
+    ]
+  }
+]

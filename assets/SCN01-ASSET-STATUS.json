@@ -1,5 +1,5 @@
 {
-  "scenario": "SCN-01 / EX 2026 / DPS–CGK",
+  "scenario": "SCN-01 / EX 2026 / DPS\u2013CGK",
   "duration_seconds": 150,
   "visuals": [
     {
@@ -294,17 +294,29 @@
     {
       "file": "assets/audio/ambience.mp3",
       "duration_seconds": 150,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/ambience-review.mp3",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Original locally rendered procedural filtered-noise sketch; not actual field recording",
+      "review_duration_seconds": 150
     },
     {
       "file": "assets/audio/weather.mp3",
       "duration_seconds": 150,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/weather-review.mp3",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Original locally rendered procedural filtered-noise sketch; not actual field recording",
+      "review_duration_seconds": 150
     },
     {
       "file": "assets/audio/sound-effects.mp3",
       "duration_seconds": 150,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/sound-effects-review.mp3",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Original locally rendered procedural filtered-noise sketch; not actual field recording",
+      "review_duration_seconds": 150
     },
     {
       "file": "assets/audio/human-atmosphere.mp3",
@@ -312,7 +324,7 @@
       "status": "missing"
     }
   ],
-  "review_revision": "Incident Transition Review 01",
+  "review_revision": "Sound Design Review 01",
   "release_ready": false,
   "notes": [
     "All 11 picture slots have review assets; Scenes 11 and 12 retain low-resolution PDF references; Scene 03 is a resampled cloud title plate.",
@@ -320,6 +332,7 @@
     "Scene 04 review: fictional Bali-inspired apron, ground-handling detail crop and airborne composite. No actual boarding, pushback or runway rotation footage; airframe model remains unchanged.",
     "All dialogue, timings and production filenames unchanged.",
     "No paid API dependencies added.",
-    "Scene 10 is a non-graphic editorial photo sequence, not the approved 3D overrun/orbit animation; Scene 11 and 12 still require higher-resolution replacements."
+    "Scene 10 is a non-graphic editorial photo sequence, not the approved 3D overrun/orbit animation; Scene 11 and 12 still require higher-resolution replacements.",
+    "Three audio stem slots have optional Admin Technical Preview sketches only; 12 production dialogues, 5 production stems and 4 production clips are still missing. No human distress, music or voice substitute bundled. Offline mastering tool tested with disposable noise fixtures; local neural synthesis untested because models and network download unavailable."
   ]
 }

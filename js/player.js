@@ -61,7 +61,10 @@
       if (s.foreground) list.set(s.foreground,{kind:"image",required:false});
       if (s.voice) list.set(s.voice,{kind:"audio",required:true});
     }
-    for (const t of tracks) list.set(t.src, {kind:"audio",required:true});
+    for (const t of tracks) {
+      list.set(t.src, {kind:"audio",required:true});
+      if (admin && t.reviewSrc) list.set(t.reviewSrc,{kind:"audio",required:false});
+    }
     const queue = [...list];
     async function worker() { while (queue.length) {
       const [src, item] = queue.shift();
@@ -84,7 +87,7 @@
     schedule = null; hide("countdownDisplay"); hide("btnCancelSchedule"); text("scheduleStatusText", label);
   }
   function reset() {
-    halt(); scrubbing = false; resumeAfterScrub = false; clearSchedule(); state = "standby"; elapsed = 0; technical = false; active = null; if(checked) setStartEnabled(ready);
+    halt(); scrubbing = false; resumeAfterScrub = false; clearSchedule(); state = "standby"; elapsed = 0; technical = false; active = null; if(checked) { mixer.setReviewMode(false); setStartEnabled(ready); }
     video.removeAttribute("src"); video.load(); image.removeAttribute("src"); fg.removeAttribute("src");
     ["sceneImageLayer","sceneVideoLayer","foregroundLayer","missingMedia","filmCaption","guestEndOverlay","guestWatermarkLayer"].forEach(id => hide(id));
     ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -188,7 +191,7 @@
   function start(sec=0, qa=false, scheduled=false) {
     if(!checked||(!ready&&!(admin&&qa)))return;
     halt(); scrubbing = false; resumeAfterScrub = false; clearSchedule(scheduled?"Scheduled playback started":"Manual Playback");
-    technical=qa; if(qa) chapters.forEach(b=>b.disabled=false); elapsed=clamp(sec,0,limit-.001); active=null; state="playing";
+    technical=qa; mixer.setReviewMode(admin && qa); if(qa) chapters.forEach(b=>b.disabled=false); elapsed=clamp(sec,0,limit-.001); active=null; state="playing";
     hide("standbyOverlay");hide("guestEndOverlay");hide("guestWatermarkLayer",admin);
     origin=performance.now()-elapsed*1000; mixer.start(); render(elapsed,true);
     if(state==="playing")frame=requestAnimationFrame(tick);

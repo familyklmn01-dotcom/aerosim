@@ -1,0 +1,44 @@
+{
+  "narrator": {
+    "model": "",
+    "executable": "piper",
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "atc": {
+    "model": "",
+    "executable": "piper",
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "copilot": {
+    "model": "",
+    "executable": "piper",
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "station_ops": {
+    "model": "",
+    "executable": "piper",
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "station_mgr": {
+    "model": "",
+    "executable": "piper",
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  },
+  "ecc": {
+    "model": "",
+    "executable": "piper",
+    "source": "",
+    "license": "",
+    "approved_for_intended_use": false
+  }
+}
