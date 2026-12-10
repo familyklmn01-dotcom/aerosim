@@ -147,7 +147,7 @@
         832,
         468
       ],
-      "active_admin_review_method": "3D runway approach through windshield cutout, exterior camera release",
+      "active_admin_review_method": "R02: single-runway approach, stable cockpit layer until Scene 10 boundary",
       "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {
@@ -165,7 +165,7 @@
       "review_duration_seconds": 11,
       "review_status": "admin_technical_preview_only",
       "review_method": "Two fictional photographic exterior angles, camera drift, cutaway to the new Scene 11 aftermath plate; no actual orbit, overrun or impact animation",
-      "active_admin_review_method": "3D aircraft and camera movement, localized smoke/glow and aftermath dissolve",
+      "active_admin_review_method": "R02: world-fixed camera at cockpit release, aircraft passes, second stationary wide pan, fictional airport context and aftermath dissolve; not a physical collision simulation",
       "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {

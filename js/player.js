@@ -17,6 +17,7 @@
   let previewSummary = "";
   let checked = false, ready = false, technical = false, state = "standby", elapsed = 0, origin = 0, frame = 0;
   let scrubbing = false, resumeAfterScrub = false;
+  let fullscreenTimer = 0, fullscreenState = "";
   seek.max = String(limit);
   let active = null, schedule = null, mode = "minutes", videoPending = false, videoEpoch = 0;
   const mixer = new window.AeroAudioMixer(tracks, fault);
@@ -38,7 +39,19 @@
   const shotAt = sec => shots.find(s => sec >= s.start && sec < s.end) || shots.at(-1);
   const mmss = sec => `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(Math.floor(sec%60)).padStart(2,"0")}`;
   const clamp = (x,a,b) => Math.min(b, Math.max(a,x));
+  function showFullscreenControls() {
+    clearTimeout(fullscreenTimer); fullscreenTimer=0;
+    wrapper.classList.remove("fullscreen-controls-hidden");
+    if (document.fullscreenElement!==wrapper || !["playing","paused"].includes(state)) return;
+    fullscreenTimer=setTimeout(()=>{
+      // Never hide a slider under the pointer during a drag or a keyboard-focused control.
+      const footer=$("playerFooterBar");
+      if(scrubbing || footer.matches?.(":hover") || footer.querySelector?.(":focus-visible")) return;
+      wrapper.classList.add("fullscreen-controls-hidden");
+    },3000);
+  }
   function updateControls() {
+    if (fullscreenState!==state) { fullscreenState=state; showFullscreenControls(); }
     $("btnTogglePlayPause").disabled = !["playing","paused"].includes(state);
     $("btnStopReset").disabled = state === "standby";
     text("btnTogglePlayPause", state === "playing" ? "Pause" : "Resume");
@@ -292,6 +305,19 @@
   seek.addEventListener("blur",()=>endScrub());
   $("btnArmAndPlayNow").onclick=()=>start(); $("btnTechnicalPreview").onclick=()=>start(0,true);
   $("btnReplayTeaser").onclick=()=>start(); $("btnTogglePlayPause").onclick=toggle; $("btnStopReset").onclick=reset;
+  const fullscreenFooter=$("playerFooterBar");
+  function measureFullscreenFooter() {
+    if(document.fullscreenElement===wrapper) wrapper.style.setProperty("--fullscreen-footer-height",`${fullscreenFooter.offsetHeight}px`);
+  }
+  if(typeof ResizeObserver!=="undefined")new ResizeObserver(measureFullscreenFooter).observe(fullscreenFooter);
+  for(const event of ["pointermove","pointerdown","focusin","keydown"])wrapper.addEventListener(event,showFullscreenControls);
+  fullscreenFooter.addEventListener("pointerleave",showFullscreenControls);
+  fullscreenFooter.addEventListener("focusout",showFullscreenControls);
+  document.addEventListener("fullscreenchange",()=>{
+    const full=document.fullscreenElement===wrapper;
+    text("btnFullscreen",full?"Exit Fullscreen":"⛶ Fullscreen");
+    measureFullscreenFooter();showFullscreenControls();
+  });
   $("btnFullscreen").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await wrapper.requestFullscreen();}catch(e){text("currentShot","Fullscreen unavailable in this browser.");}};
   document.addEventListener("keydown",e=>{if(document.fullscreenElement===wrapper&&e.code==="Space"&&!e.repeat&&!/^(INPUT|BUTTON|A|SELECT|TEXTAREA)$/.test(e.target?.tagName||"")){e.preventDefault();toggle();}});
   $("chkBacksound").onchange=e=>{mixer.musicEnabled=e.target.checked;if(state==="playing")mixer.sync(elapsed,shotAt(elapsed),true);};
@@ -312,6 +338,6 @@
   }
   function clock(){text("playerLiveClock",new Date().toLocaleTimeString("en-GB"));if(schedule!==null){const left=schedule-Date.now();if(left<=0){if(document.hidden){clearSchedule("Scheduled start missed: tab was inactive.");text("standbyStatusLabel","START MISSED");text("standbyHeadline","Start Playback Manually");}else{start(0,false,true);}}else{hide("countdownDisplay",false);const n=Math.ceil(left/1000);text("countdownDisplay",`${String(Math.floor(n/3600)).padStart(2,"0")}:${mmss(n%3600)}`);}}}
   document.addEventListener("visibilitychange",()=>{if(document.hidden){endScrub(false);if(state==="playing")toggle();}});
-  window.addEventListener("pagehide",halt);
+  window.addEventListener("pagehide",()=>{clearTimeout(fullscreenTimer);halt();});
   clock();setInterval(clock,250);updateControls();inspectMedia();
 })();

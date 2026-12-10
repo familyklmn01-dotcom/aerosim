@@ -36,10 +36,22 @@ with sync_playwright() as p:
   if capture_dir:
    dest=Path(capture_dir);dest.mkdir(parents=True,exist_ok=True);page.locator('#filmFrame').screenshot(path=str(dest/f'{tag}.png'))
   return hashval
- for sec,tag in [(2,'01-opening'),(11,'02-ident'),(17,'03-title'),(23.5,'04-pushback'),(27.2,'04-roll'),(32.7,'04-climb'),(39,'05-wing'),(50.8,'06-copilot'),(79.5,'09-approach-early'),(86.5,'09-approach-late'),(88.7,'09-camera-release'),(89.8,'10-landing'),(93,'10-camera'),(97.5,'10-exterior'),(100.7,'11-aftermath'),(114,'12-response'),(124,'13-manager'),(138,'14-ecc'),(148,'15-close')]:
+ for sec,tag in [(2,'01-opening'),(11,'02-ident'),(17,'03-title'),(23.5,'04-pushback'),(27.2,'04-roll'),(32.7,'04-climb'),(39,'05-wing'),(50.8,'06-copilot'),(79.5,'09-approach-early'),(86.5,'09-approach-late'),(88.7,'09-last-cockpit'),(89.3,'10-airframe-pass'),(89.8,'10-airframe-clear'),(90.4,'10-stationary-hold'),(93,'10-camera'),(95.3,'10-wide'),(96.6,'10-wide-mid'),(97.5,'10-exterior'),(98.8,'10-edge'),(100.7,'11-aftermath'),(114,'12-response'),(124,'13-manager'),(138,'14-ecc'),(148,'15-close')]:
   shots.append(capture(sec,tag));print('PASS seek',sec,tag,flush=True)
- assert len(set(shots[:14]))==14
+ assert len(set(shots[:16]))==16
  a=capture(84.5,'09-repeat-a');bhash=capture(84.5,'09-repeat-b');assert a==bhash,'deterministic canvas seek'
- assert page.evaluate('''()=>{const f=window.AeroFlightSample;return f(4,4).pos[0]<f(4,2.6).pos[0]&&f(4,12).pos[2]>f(4,6).pos[2]&&f(9,0).pos[2]>f(9,9.8).pos[2]&&f(10,0).pos[2]>f(10,3).pos[2]&&f(10,4).pos[0]>f(10,2).pos[0]&&!f(5,3).terrain&&!f(6,3).terrain&&Math.hypot(...f(9,10).cam.map((x,i)=>x-f(10,0).cam[i]))<.001;}''')
+ assert page.evaluate('''()=>{const f=window.AeroFlightSample,dist=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));const a=f(9,10),b=f(10,0),c=f(10,4.7),d=f(10,4.8),e=f(10,8.8);return f(4,4).pos[0]<f(4,2.6).pos[0]&&f(4,12).pos[2]>f(4,6).pos[2]&&f(9,0).pos[2]>a.pos[2]&&b.pos[2]>f(10,3).pos[2]&&!f(5,3).terrain&&!f(6,3).terrain&&a.cockpit&&f(9,9.9).cockpit&&dist(a.cam,b.cam)<.001&&dist(b.cam,c.cam)<.001&&c.pos[0]>b.pos[0]&&dist(d.cam,e.cam)<.001&&e.pos[0]>d.pos[0]&&dist(d.target,e.target)>1;}'''), 'R02 stationary camera and approach continuity'
+ # Real Fullscreen API; verify the film itself owns viewport, controls overlay rather than reserve height.
+ seek(62);page.locator('#btnFullscreen').click();page.wait_for_function('document.fullscreenElement?.id === "cinemaWrapper"');page.mouse.move(550,220)
+ page.wait_for_function('''()=>{const f=document.querySelector('#filmFrame').getBoundingClientRect(),s=document.querySelector('#cinemaWrapper').getBoundingClientRect();return Math.abs(f.width-s.width)<1&&Math.abs(f.height-s.height)<1&&Math.abs(f.y-s.y)<1&&Math.abs(f.x-s.x)<1;}''')
+ assert page.evaluate("getComputedStyle(document.querySelector('#playerFooterBar')).position === 'absolute'")
+ page.locator('#btnFullscreen').evaluate('e=>e.blur()');page.mouse.move(560,230);page.wait_for_function("document.querySelector('#cinemaWrapper').classList.contains('fullscreen-controls-hidden')",timeout=6500)
+ page.wait_for_function("getComputedStyle(document.querySelector('#playerFooterBar')).opacity === '0'");assert page.evaluate("document.querySelector('#playerFooterBar').getBoundingClientRect().top >= document.querySelector('#cinemaWrapper').getBoundingClientRect().bottom - 1");
+ if capture_dir:page.screenshot(path=str(Path(capture_dir)/'fullscreen-clean.png'))
+ page.mouse.move(565,240);page.wait_for_function("!document.querySelector('#cinemaWrapper').classList.contains('fullscreen-controls-hidden')")
+ page.wait_for_function("getComputedStyle(document.querySelector('#playerFooterBar')).opacity === '1'");assert page.evaluate("document.querySelector('#playerFooterBar').getBoundingClientRect().bottom <= document.querySelector('#cinemaWrapper').getBoundingClientRect().bottom+1");
+ if capture_dir:page.screenshot(path=str(Path(capture_dir)/'fullscreen-controls.png'))
+ page.locator('#simSeek').focus();page.keyboard.press('ArrowRight');assert float(page.locator('#simSeek').input_value())>62
+ page.locator('#btnFullscreen').click();page.wait_for_function('document.fullscreenElement===null');print('PASS fullscreen viewport coverage, overlay, idle hide, pointer reveal, keyboard seek and exit',flush=True)
  seek(124);page.locator('#btnTogglePlayPause').click();page.wait_for_function('testAudio.slice(1,4).every(a=>!a.paused && Math.abs(a.currentTime-124)<1.5)');page.locator('#btnStopReset').click();assert page.locator('#simSeek').is_disabled();assert page.locator('#btnSetSchedule').is_disabled();assert not errors,errors
  print('PASS deterministic frame, flight phases, real audio resume, reset and schedule guard; no runtime exceptions',flush=True);b.close()

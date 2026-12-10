@@ -1,4 +1,4 @@
-# Job A — Flight Visual Reconstruction R01
+# Job A — Flight Visual Reconstruction R02
 
 ## Apply the delta
 Extract into the root of the latest AERO-SIM development branch, preserving all existing directories and assets. Replace only paths in the ZIP; `HISTORY.md` is cumulative. Commit/push manually to the existing pull request and test the Netlify Deploy Preview. Hard-refresh if needed. Open Admin → Technical Preview (Incomplete Media). No new Netlify settings, npm dependencies, CDN, paid API or cache storage are introduced. The earlier offline integrated MP4 does **not** represent this new runtime renderer.
@@ -15,8 +15,8 @@ Extract into the root of the latest AERO-SIM development branch, preserving all 
 | 00:39 | Wing view with moving cloud/rain, no airport surface |
 | 00:50.8 | Female copilot with animated storm outside windshield |
 | 01:19.5 / 01:26.5 | Runway seen from different approach heights |
-| 01:28.7 / 01:29.8 | Exterior release and landing-stage camera |
-| 01:33 / 01:37.5 | Separate aircraft and camera motion, localized haze transition |
+| 01:28.7 / 01:29.8 | Cockpit view stays until release; fixed world camera and aircraft moving away |
+| 01:33 / 01:37.5 | Held first viewpoint, then separate fixed wide observation point with pan and airport lights |
 | 01:54 | New response plate with rain, emergency lights and refocus |
 | 02:04 | Station Manager, rain and emergency lighting |
 
@@ -29,3 +29,8 @@ The media indicator should show `Visual reconstruction active (8 scenes) — Web
 - `node tests/player-logic.test.cjs` — unchanged legacy timing, production gating, mock controls.
 - `python tests/flight-reconstruction-browser.test.py` — real Chromium Canvas 3D (WebGL when available), native media bytes, mock auth, in-memory transport; optionally set `AERO_CAPTURE_DIR`.
 - Actual Netlify HTTP playback, WebGL rendering and hardware-dependent frame rate require owner validation. No actual deployment is performed by this package.
+
+## R02 acceptance scope
+- Apply after Job A R01. Scenes 09–10 use one arrival runway, with separate arrival-only airport geometry. The camera retains its world position at the cockpit boundary; a brief interior/occlusion dissolve avoids rendering through the airframe, then an editorial cut to another stationary camera pans toward the aftermath. Generic airport terminal blocks and lights provide context, not actual CGK geography. The existing Scene 11 photo and opening/departure are unchanged.
+- Fullscreen film fills the viewport, with an overlay footer; controls hide after 3 seconds without interaction (unless dragging, hovering over controls or keyboard-focused), and return on pointer/keyboard/touch. Landscape uses aspect-preserving cover (some edge crop on non-16:9 screens); portrait contains the film rather than stretching. Disclaimer/subtitles stay visible, and move above controls when shown. Press Escape to leave fullscreen.
+- Tested in headless Chromium with Canvas 3D fallback, native media bytes and mock authentication; fixed-camera sampling, all scene seeks, overlay viewport bounds, auto-hide, reveal, keyboard seek and exit passed. WebGL/actual Netlify, mobile touch, and artistic acceptance remain pending. Audio/voice remains Job B.
