@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulation Player | AERO-SIM Portal (EX 2026 DPS-CGK)</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/player.css" />
+</head>
+<body class="player-body">
+  <nav class="top-navbar">
+    <div class="nav-left">
+      <a href="dashboard.html" class="btn btn-outline-sm">&larr; Back to Catalogue</a>
+      <span class="nav-divider">|</span>
+      <span class="nav-logo">SCN-01 // EX 2026</span>
+      <span class="nav-subtitle">DPS &rarr; CGK &bull; FAC Simulation (150s)</span>
+    </div>
+    <div class="nav-right">
+      <span id="playerRoleBadge" class="role-pill">GUEST</span>
+      <span id="playerLiveClock" class="clock-value sm-clock">--:--:--</span>
+    </div>
+  </nav>
+
+  <main class="player-layout">
+    <section class="cinema-wrapper" id="cinemaWrapper">
+      <div class="cinema-stage" id="cinemaStage">
+        <div class="film-frame" id="filmFrame">
+          <img id="sceneImageLayer" class="film-media hidden" alt="" />
+          <video id="sceneVideoLayer" class="film-media hidden" muted playsinline preload="metadata"></video>
+          <img id="foregroundLayer" class="film-foreground hidden" alt="" />
+          <canvas id="fxOverlayCanvas" class="fx-layer" width="1280" height="720" aria-hidden="true"></canvas>
+          <div id="missingMedia" class="missing-media hidden"><span>TECHNICAL PREVIEW</span><strong id="missingTitle"></strong><small id="missingPath"></small></div>
+          <div id="filmCaption" class="film-caption hidden"></div>
+          <div id="filmDisclaimer" class="film-disclaimer">Video ini merupakan dramatisasi fiktif yang disusun khusus untuk kepentingan simulasi dan pelatihan. Tidak merepresentasikan kejadian penerbangan yang sebenarnya.</div>
+        </div>
+
+        <div id="standbyOverlay" class="standby-overlay">
+          <div class="standby-box">
+            <div class="standby-status" id="standbyStatusLabel">SYSTEM STANDBY // EX 2026</div>
+            <h2 id="standbyHeadline">Ready to Start</h2>
+            <p id="standbySubtext">
+              Start the simulation manually or configure the playback schedule in the Admin panel.
+            </p>
+            <div id="countdownDisplay" class="countdown-big hidden">00:00:00</div>
+
+            <p id="assetStatus" role="status">Checking production media…</p>
+            <div class="standby-actions">
+              <button id="btnTechnicalPreview" class="btn btn-secondary hidden">Technical Preview (Incomplete Media)</button>
+              <button id="btnArmAndPlayNow" class="btn btn-primary" disabled>
+                &#9654; Play Simulation
+              </button>
+              <button id="btnArmStandbyOnly" class="btn btn-secondary hidden">
+                &#128276; Standby Instructions
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="guestWatermarkLayer" class="guest-watermark hidden">
+          <div class="wm-diagonal">PREVIEW MODE &bull; GUEST ACCESS &bull; AERO-SIM</div>
+          <div class="wm-corner">TEASER PREVIEW (25 SECONDS) &mdash; ADMIN LOGIN FOR FULL ACCESS</div>
+        </div>
+
+        <div id="guestEndOverlay" class="guest-end-overlay hidden">
+          <div class="standby-box">
+            <div class="role-tag admin-tag">PREVIEW LIMIT REACHED</div>
+            <h2>Preview Complete</h2>
+            <p>
+              Anda baru saja menyaksikan pratinjau 25 detik awal. Adegan cuaca ekstrem, Mayday, overrun di luar landasan, laporan Station Manager CGK, hingga aktivasi ECC &amp; FAC tersedia pada akses <strong>Admin</strong>.
+            </p>
+            <div class="standby-actions">
+              <button id="btnReplayTeaser" class="btn btn-secondary">&#8634; Replay Teaser</button>
+              <a href="index.html" class="btn btn-primary">Admin Login &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-footer-bar">
+        <div class="playback-info"><span id="currentShot">Standby</span><span id="hudElapsed">00:00 / 02:30</span></div>
+        <input type="range" class="playback-seek" id="simSeek" min="0" max="150" step="0.1" value="0" aria-label="Playback position" disabled />
+        <div class="footer-controls">
+          <div class="control-left">
+            <button id="btnTogglePlayPause" class="ctrl-btn" disabled>&#9654; Play</button>
+            <button id="btnStopReset" class="ctrl-btn" disabled>&#9632; Stop / Reset</button>
+            <button id="btnFullscreen" class="ctrl-btn">&#x26F6; Fullscreen</button>
+          </div>
+          <div class="control-right">
+            <label class="audio-toggle">
+              <input type="checkbox" id="chkBacksound" checked />
+              <span>Music &amp; Sound</span>
+            </label>
+            <label class="audio-toggle">
+              <input type="checkbox" id="chkVoiceSynth" checked />
+              <span>Dialogue</span>
+            </label>
+            <label class="audio-toggle"><input type="checkbox" id="chkSubtitles" checked /><span>Subtitles</span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside id="adminControlPanel" class="admin-panel hidden">
+      <div class="panel-header">
+        <span class="role-tag admin-tag">ADMIN SCHEDULER</span>
+        <h3>Playback Schedule</h3>
+        <p>Set the automatic start time for EX 2026.</p>
+      </div>
+
+      <div class="scheduler-tabs">
+        <button class="tab-btn active" data-mode="minutes">Relative Delay</button>
+        <button class="tab-btn" data-mode="exact">Exact Time</button>
+      </div>
+
+      <div id="modeMinutesBox" class="scheduler-box">
+        <label for="inputMinutesDelay">Start in (minutes):</label>
+        <div class="quick-minute-pills">
+          <button type="button" class="pill-min" data-min="0.1666666667">10 Seconds (Test)</button>
+          <button type="button" class="pill-min" data-min="1">1 Minute</button>
+          <button type="button" class="pill-min" data-min="5">5 Minutes</button>
+          <button type="button" class="pill-min" data-min="15">15 Minutes</button>
+        </div>
+        <input type="number" id="inputMinutesDelay" min="0.1" step="0.1" value="1" />
+      </div>
+
+      <div id="modeExactBox" class="scheduler-box hidden">
+        <label for="inputExactTime">Start Time (HH:MM:SS):</label>
+        <input type="time" id="inputExactTime" step="1" />
+      </div>
+
+      <button id="btnSetSchedule" class="btn btn-primary" disabled>
+        &#9200; Set Schedule &amp; Standby
+      </button>
+      <button id="btnCancelSchedule" class="btn btn-outline-sm full-w hidden" style="margin-top: 0.6rem;">
+        Cancel Schedule
+      </button>
+
+      <div id="scheduleStatusBox" class="schedule-info-box">
+        <strong>Schedule Status:</strong> <span id="scheduleStatusText">Manual Playback</span>
+      </div>
+
+      <hr class="panel-divider" />
+
+      <div class="chapter-list">
+        <h4>Chapters (150 seconds)</h4>
+        <button class="chapter-btn" data-seek="0">00:00 — 01–02: AERO-SIM &amp; MF Studio</button>
+        <button class="chapter-btn" data-seek="14">00:14 — 03–04: FAC Title &amp; DPS Departure</button>
+        <button class="chapter-btn" data-seek="34">00:34 — 05–07: Adverse Weather, Mayday &amp; ATC</button>
+        <button class="chapter-btn" data-seek="67">01:07 — 08–10: HO Coordination, Cockpit &amp; Overrun</button>
+        <button class="chapter-btn" data-seek="100">01:40 — 11–12: Community Impact &amp; Initial Response</button>
+        <button class="chapter-btn" data-seek="120">02:00 — 13–15: Station Manager CGK, ECC/FAC &amp; Closing</button>
+      </div>
+    </aside>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/scn01-timeline.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/player.js"></script>
+</body>
+</html>

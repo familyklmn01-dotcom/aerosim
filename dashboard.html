@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Katalog Skenario | AERO-SIM Portal</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="dashboard-body">
+  <nav class="top-navbar">
+    <div class="nav-left">
+      <span class="nav-logo">AERO-SIM</span>
+      <span class="nav-divider">|</span>
+      <span class="nav-subtitle">Scenario Library</span>
+    </div>
+    <div class="nav-right">
+      <span id="userRoleBadge" class="role-pill">GUEST</span>
+      <span id="userEmailDisplay" class="user-email">Observer Mode</span>
+      <button id="btnLogout" class="btn btn-outline-sm">Keluar</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="page-header">
+      <div>
+        <h2>Daftar Video Simulasi Krisis</h2>
+        <p id="roleInstructionText">Memuat hak akses pengguna...</p>
+      </div>
+      <div class="system-clock-box">
+        <span class="clock-label">WAKTU SISTEM (LOKAL)</span>
+        <span id="liveSystemClock" class="clock-value">--:--:--</span>
+      </div>
+    </header>
+
+    <section class="scenario-grid" id="scenarioGrid">
+      <article class="scenario-card featured">
+        <div class="card-thumbnail">
+          <div class="thumb-overlay"></div>
+          <span class="code-badge">SCN-01 // ACTIVE</span>
+          <span class="duration-badge" id="scn01DurationBadge">FULL SEQUENCE</span>
+          <div class="thumb-visual-icon">&#9992;</div>
+        </div>
+        <div class="card-content">
+          <div class="card-meta">
+            <span>SEVERE WEATHER &bull; RUNWAY UNDERSHOOT</span>
+            <span>ERP &amp; FAC ACTIVATION</span>
+          </div>
+          <h3>Krisis Pendaratan Cuaca Buruk &amp; Aktivasi Family Assistance Center</h3>
+          <p>
+            Simulasi lengkap mulai dari persiapan penerbangan, kondisi kritis komunikasi Kokpit–ATC saat cuaca ekstrem, insiden sebelum landasan pacu mengenai area warga, hingga laporan Station Manager ke Kantor Pusat dan pengaktifan FAC oleh ECC.
+          </p>
+          <div class="card-actions">
+            <button id="btnLaunchScn01" class="btn btn-primary">
+              Buka Skenario Simulasi &rarr;
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <article class="scenario-card coming-soon">
+        <div class="card-thumbnail locked-thumb">
+          <span class="code-badge muted">SCN-02 // COMING SOON</span>
+          <div class="thumb-visual-icon muted">&#128274;</div>
+        </div>
+        <div class="card-content">
+          <div class="card-meta">
+            <span>IN-FLIGHT EMERGENCY</span>
+            <span>DIVERSION &amp; MEDICAL</span>
+          </div>
+          <h3>Skenario #02: Pendaratan Darurat &amp; Evakuasi Medis Penumpang</h3>
+          <p>
+            Modul video simulasi koordinasi awak kabin, ATC, dan tim medis bandara alternatif. Dalam tahap pengembangan produksi.
+          </p>
+          <div class="card-actions">
+            <button class="btn btn-disabled" disabled>Segera Hadir</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="scenario-card coming-soon">
+        <div class="card-thumbnail locked-thumb">
+          <span class="code-badge muted">SCN-03 // COMING SOON</span>
+          <div class="thumb-visual-icon muted">&#128274;</div>
+        </div>
+        <div class="card-content">
+          <div class="card-meta">
+            <span>SECURITY &amp; CRISIS COMMS</span>
+            <span>MEDIA &amp; STAKEHOLDER</span>
+          </div>
+          <h3>Skenario #03: Manajemen Krisis Komunikasi &amp; Konferensi Pers</h3>
+          <p>
+            Simulasi respons cepat humas maskapai dan koordinasi lintas otoritas pasca-insiden. Dalam tahap pengembangan produksi.
+          </p>
+          <div class="card-actions">
+            <button class="btn btn-disabled" disabled>Segera Hadir</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

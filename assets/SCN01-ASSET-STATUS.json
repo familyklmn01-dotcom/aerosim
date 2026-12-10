@@ -1,0 +1,325 @@
+{
+  "scenario": "SCN-01 / EX 2026 / DPS–CGK",
+  "duration_seconds": 150,
+  "visuals": [
+    {
+      "scene": 1,
+      "start": 0,
+      "end": 7,
+      "file": "assets/media/shot_01.mp4",
+      "status": "missing",
+      "dimensions": null,
+      "review_file": "assets/review/shot_01_opening_review.mp4",
+      "review_dimensions": [
+        1280,
+        720
+      ],
+      "review_duration_seconds": 7,
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Photo-composite camera drift and lower-cloud parallax"
+    },
+    {
+      "scene": 2,
+      "start": 7,
+      "end": 14,
+      "file": "assets/media/shot_02.mp4",
+      "status": "missing",
+      "dimensions": null,
+      "review_file": "assets/review/shot_02_ident_review.mp4",
+      "review_dimensions": [
+        1280,
+        720
+      ],
+      "review_duration_seconds": 7,
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Graphic silhouette-to-letter-I transition"
+    },
+    {
+      "scene": 3,
+      "start": 14,
+      "end": 20,
+      "file": "assets/media/shot_03.png",
+      "status": "review",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "source": "New title composite from lower cloud crop of generated opening aircraft plate; review only",
+      "native_source_dimensions": [
+        520,
+        262
+      ]
+    },
+    {
+      "scene": 4,
+      "start": 20,
+      "end": 34,
+      "file": "assets/media/shot_04.mp4",
+      "status": "missing",
+      "dimensions": null,
+      "review_file": "assets/review/shot_04_departure_review.mp4",
+      "review_dimensions": [
+        1280,
+        720
+      ],
+      "review_duration_seconds": 14,
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Apron photo, ramp detail crop, airborne photo cutout with independent background movement"
+    },
+    {
+      "scene": 5,
+      "start": 34,
+      "end": 45,
+      "file": "assets/media/shot_05.png",
+      "status": "review",
+      "dimensions": [
+        832,
+        468
+      ]
+    },
+    {
+      "scene": 6,
+      "start": 45,
+      "end": 57,
+      "file": "assets/media/shot_06.png",
+      "status": "review",
+      "dimensions": [
+        816,
+        459
+      ],
+      "source": "New AI-generated fictional photorealistic contact-sheet crop",
+      "native_source_dimensions": [
+        836,
+        470
+      ]
+    },
+    {
+      "scene": 7,
+      "start": 57,
+      "end": 67,
+      "file": "assets/media/shot_07.png",
+      "status": "review",
+      "dimensions": [
+        816,
+        459
+      ],
+      "source": "New AI-generated fictional photorealistic contact-sheet crop",
+      "native_source_dimensions": [
+        836,
+        470
+      ]
+    },
+    {
+      "scene": 8,
+      "start": 67,
+      "end": 79,
+      "file": "assets/media/shot_08.png",
+      "status": "review",
+      "dimensions": [
+        816,
+        459
+      ],
+      "source": "New AI-generated fictional photorealistic contact-sheet crop",
+      "native_source_dimensions": [
+        836,
+        470
+      ]
+    },
+    {
+      "scene": 9,
+      "start": 79,
+      "end": 89,
+      "file": "assets/media/shot_09.png",
+      "status": "review",
+      "dimensions": [
+        832,
+        468
+      ]
+    },
+    {
+      "scene": 10,
+      "start": 89,
+      "end": 100,
+      "file": "assets/media/shot_10.mp4",
+      "status": "missing",
+      "dimensions": null,
+      "review_file": "assets/review/shot_10_incident_review.mp4",
+      "review_dimensions": [
+        1280,
+        720
+      ],
+      "review_duration_seconds": 11,
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Two fictional photographic exterior angles, camera drift, cutaway to the existing low-resolution aftermath reference; no actual orbit, overrun or impact animation"
+    },
+    {
+      "scene": 11,
+      "start": 100,
+      "end": 111,
+      "file": "assets/media/shot_11.png",
+      "status": "review_reference_only",
+      "dimensions": [
+        832,
+        468
+      ],
+      "source": "Original storyboard PDF embedded reference; framed for review, not native Full HD",
+      "native_source_dimensions": [
+        286,
+        266
+      ]
+    },
+    {
+      "scene": 12,
+      "start": 111,
+      "end": 120,
+      "file": "assets/media/shot_12.png",
+      "status": "review_reference_only",
+      "dimensions": [
+        832,
+        468
+      ],
+      "source": "Original storyboard PDF embedded reference; framed for review, not native Full HD",
+      "native_source_dimensions": [
+        285,
+        266
+      ]
+    },
+    {
+      "scene": 13,
+      "start": 120,
+      "end": 135,
+      "file": "assets/media/shot_13.png",
+      "status": "review",
+      "dimensions": [
+        832,
+        468
+      ]
+    },
+    {
+      "scene": 14,
+      "start": 135,
+      "end": 145,
+      "file": "assets/media/shot_14.png",
+      "status": "review",
+      "dimensions": [
+        816,
+        459
+      ],
+      "source": "New AI-generated fictional photorealistic contact-sheet crop",
+      "native_source_dimensions": [
+        836,
+        470
+      ]
+    },
+    {
+      "scene": 15,
+      "start": 145,
+      "end": 150,
+      "file": "assets/media/shot_15.png",
+      "status": "review",
+      "dimensions": [
+        1920,
+        1080
+      ]
+    }
+  ],
+  "dialogues": [
+    {
+      "file": "assets/audio/SCN01_03_NARRATOR_ID.wav",
+      "max_duration_seconds": 6,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/SCN01_04_NARRATOR_ID.wav",
+      "max_duration_seconds": 14,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/SCN01_05_ATC_EN.wav",
+      "max_duration_seconds": 11,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/SCN01_06_COPILOT_EN.wav",
+      "max_duration_seconds": 12,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/SCN01_07_ATC_EN.wav",
+      "max_duration_seconds": 10,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/SCN01_08_OPS_ID.wav",
+      "max_duration_seconds": 12,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/SCN01_09_COPILOT_EN.wav",
+      "max_duration_seconds": 10,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/SCN01_11_NARRATOR_ID.wav",
+      "max_duration_seconds": 11,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/SCN01_12_ATC_EN.wav",
+      "max_duration_seconds": 9,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/SCN01_13_STATION_MGR_ID.wav",
+      "max_duration_seconds": 15,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/SCN01_14_ECC_ID.wav",
+      "max_duration_seconds": 10,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/SCN01_15_NARRATOR_ID.wav",
+      "max_duration_seconds": 5,
+      "status": "missing"
+    }
+  ],
+  "stems": [
+    {
+      "file": "assets/audio/music-score.mp3",
+      "duration_seconds": 150,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/ambience.mp3",
+      "duration_seconds": 150,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/weather.mp3",
+      "duration_seconds": 150,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/sound-effects.mp3",
+      "duration_seconds": 150,
+      "status": "missing"
+    },
+    {
+      "file": "assets/audio/human-atmosphere.mp3",
+      "duration_seconds": 150,
+      "status": "missing"
+    }
+  ],
+  "review_revision": "Incident Transition Review 01",
+  "release_ready": false,
+  "notes": [
+    "All 11 picture slots have review assets; Scenes 11 and 12 retain low-resolution PDF references; Scene 03 is a resampled cloud title plate.",
+    "Four approved production MP4s and seventeen audio files remain missing. Scenes 01, 02, 04 and 10 have Admin Technical Preview alternatives; these do not count toward production readiness.",
+    "Scene 04 review: fictional Bali-inspired apron, ground-handling detail crop and airborne composite. No actual boarding, pushback or runway rotation footage; airframe model remains unchanged.",
+    "All dialogue, timings and production filenames unchanged.",
+    "No paid API dependencies added.",
+    "Scene 10 is a non-graphic editorial photo sequence, not the approved 3D overrun/orbit animation; Scene 11 and 12 still require higher-resolution replacements."
+  ]
+}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AERO-SIM | Aviation Crisis Simulation Portal</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="portal-body">
+  <div class="radar-grid-bg"></div>
+
+  <main class="login-wrapper">
+    <header class="brand-header">
+      <div class="brand-badge">EMERGENCY RESPONSE &amp; ERP MEDIA SYSTEM</div>
+      <h1>AERO-SIM <span>PORTAL</span></h1>
+      <p>Pusat Simulasi Skenario Darurat &amp; Penanganan Krisis Penerbangan</p>
+    </header>
+
+    <div class="role-grid">
+      <section class="role-card guest-card">
+        <div class="role-tag">PUBLIC / OBSERVER</div>
+        <h2>Akses Guest</h2>
+        <p class="role-desc">
+          Masuk langsung ke katalog skenario untuk melihat cuplikan pratinjau (<em>teaser</em>) simulasi dengan watermark.
+        </p>
+        <ul class="feature-list">
+          <li>&#10003; Akses cepat tanpa kata sandi</li>
+          <li>&#10003; Pratinjau cuplikan singkat video</li>
+          <li>&#10005; Pengaturan jadwal &amp; pemutaran penuh terkunci</li>
+        </ul>
+        <button id="btnGuestLogin" class="btn btn-secondary">
+          Masuk sebagai Guest &rarr;
+        </button>
+      </section>
+
+      <section class="role-card admin-card">
+        <div class="role-tag admin-tag">COMMAND &amp; CONTROL</div>
+        <h2>Akses Admin</h2>
+        <p class="role-desc">
+          Login khusus koordinator latihan untuk mengatur jadwal tayang otomatis dan pemutaran skenario penuh tanpa watermark.
+        </p>
+
+        <form id="adminLoginForm" class="admin-form">
+          <div class="form-group">
+            <label for="adminEmail">Email Admin</label>
+            <input type="email" id="adminEmail" placeholder="admin@aerosim.id" required />
+          </div>
+          <div class="form-group">
+            <label for="adminPassword">Kata Sandi</label>
+            <input type="password" id="adminPassword" placeholder="••••••••" required />
+          </div>
+          <div id="loginError" class="error-banner hidden"></div>
+          <button type="submit" id="btnAdminLogin" class="btn btn-primary">
+            Login Command Center
+          </button>
+        </form>
+        <p class="hint-text" id="authModeHint"></p>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

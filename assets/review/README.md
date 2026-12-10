@@ -1,0 +1,3 @@
+# Aircraft & camera review 01 — SCN-01
+
+Internal technical review, not a release visual. The silent 7-second MP4 demonstrates a fictional generic twin-engine jet and independent camera/aircraft motion. It is not the approved opening, logo, departure or incident scene. Geometry and colors are original procedural assets generated offline; no actual airline marks, external asset licenses or paid API dependencies. Background is a neutral gradient intentionally used to inspect geometry; no photorealism claim. GLB is editable in compatible 3D tools. The Python source is included for regeneration. Do not rename review media into production paths merely to satisfy the availability check.
