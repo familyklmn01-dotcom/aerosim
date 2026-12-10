@@ -48,9 +48,34 @@
     text("previewMediaStatus", previewSummary);
     text("currentShot", state === "standby" ? "Standby" : state === "ended" ? "Complete" : active ? `Scene ${String(active.id).padStart(2,"0")} · ${state === "paused" ? "Paused" : technical ? (mediaFor(active)!==active.media ? "Review Footage" : "Technical Preview") : "Cinema"}` : "Complete");
   }
-  // Some static hosts reject HEAD or return incomplete metadata. Retry with a ranged GET.
-  // Reject HTML rewrites; do not treat an HTTP 200 alone as successful media delivery.
+  // Media elements can load local files and some HTTP sources that fetch() cannot.
+  // Do not let a CORS/network failure in the inventory block decodable media.
+  function probeNative(src, kind) {
+    return new Promise(resolve => {
+      const el = document.createElement(kind === "image" ? "img" : kind);
+      const event = kind === "image" ? "load" : "loadedmetadata";
+      let done = false;
+      const finish = (ok, reason) => {
+        if (done) return;
+        done = true; clearTimeout(timer);
+        el.removeEventListener(event, onLoad); el.removeEventListener("error", onError);
+        if (kind !== "image") { el.pause(); el.removeAttribute("src"); el.load(); }
+        else el.removeAttribute("src");
+        if (ok) probeFailures.delete(src);
+        else probeFailures.set(src, `${probeFailures.get(src) || "Media check"}; ${reason}`);
+        resolve(ok);
+      };
+      const onLoad = () => finish(kind === "image" ? el.naturalWidth > 0 : Number.isFinite(el.duration) && el.duration > 0, "Native media metadata invalid");
+      const onError = () => finish(false, `Native ${kind} load failed${el.error ? ` (code ${el.error.code})` : ""}`);
+      const timer = setTimeout(() => finish(false, `Native ${kind} load timed out`), 8000);
+      el.addEventListener(event, onLoad); el.addEventListener("error", onError);
+      if (kind !== "image") { el.preload = "metadata"; el.muted = true; }
+      el.src = src;
+    });
+  }
   async function probe(src, kind) {
+    if (window.location?.protocol === "file:") return probeNative(src, kind);
+    let networkFailure = false;
     async function attempt(method) {
       const ac = new AbortController(); const timer = setTimeout(() => ac.abort(), 8000);
       try {
@@ -60,12 +85,14 @@
         if (!valid) probeFailures.set(src, `${method}: HTTP ${res.status ?? "unknown"}, ${type || "no content type"}`);
         if (method === "GET" && res.body) res.body.cancel().catch(()=>{});
         return valid;
-      } catch (e) { probeFailures.set(src, `${method}: ${e.name || "request failed"}`); return false; }
+      } catch (e) { networkFailure = true; probeFailures.set(src, `${method}: ${e.name || "request failed"}`); return false; }
       finally { clearTimeout(timer); }
     }
     const ok = await attempt("HEAD") || await attempt("GET");
-    if (ok) probeFailures.delete(src);
-    return ok;
+    if (ok) { probeFailures.delete(src); return true; }
+    // An HTTP response with missing/wrong media is still a failure; a transport
+    // error is not proof of absence. Ask the native decoder in that case.
+    return networkFailure ? probeNative(src, kind) : false;
   }
   async function inspectMedia() {
     const list = new Map();
