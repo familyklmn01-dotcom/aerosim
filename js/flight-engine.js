@@ -25,19 +25,25 @@
       pos=[L(-980,-25,q),0,L(88,9,q)];cam=add(pos,[17.5,-.8,1.0]);target=add(cam,[120,0,L(-13,-3,q)]);fov=66;
     }
     if(id===10){
-      // Fictional editorial staging; not a reconstruction of a real airport or flight.
-      // First shot: the camera STOPS at the final cockpit world position. Only the aircraft moves.
+      // Editorial slow-motion release; longitudinal camera coordinate is held.
+      // No camera chasing the aircraft. Staged fictional geometry, not actual CGK layout.
       storm=true;terrain=true;airport=true;arrival=true;gear=true;cameraHold=true;
-      const q=C(t/11), x=-25+1050*q;
-      pos=[x,0,L(9,4.63,S(t/2.5))];pitch=.035*(1-S(t/2.5));phase=t<2.5?'Landing':'Ground movement';
+      const release=C(t/3.4), late=C((t-3.4)/5.42);
+      const x=t<3.4?-25+100*release:75+850*late+100*S((t-8.82)/2.18);
+      pos=[x,0,L(9,4.63,S(t/3.8))];pitch=.035*(1-S(t/3.8));phase=t<3.8?'Landing':'Ground movement';
       if(t<4.8){
-        view='stationary-release';cam=[-7.5,-.8,10];target=add(cam,[120,0,-3]);fov=66;
-        // Interior remains briefly over the geometry as the airframe passes through the held viewpoint.
-        exteriorBlend=S((t-.40)/.30);cockpit=t<.44;
+        view='stationary-release';
+        // The cockpit view starts at the exact end of scene 09. A short masked lateral
+        // reveal clears the airframe; after that the camera stays behind, panning only.
+        const reveal=S(t/.72), pan=S((t-.72)/2.4);
+        cam=[-7.5,L(-.8,-20,reveal),L(10,11.8,reveal)];
+        target=mix(add(cam,[120,0,-3]),[L(12,135,pan),0,L(8,5,pan)],reveal);
+        fov=L(66,51,reveal);exteriorBlend=t<.36?0:1;cockpit=t<.36;
       }else{
-        // Editorial cut to a second FIXED observation point. Pan only; never track the aircraft position.
-        view='stationary-wide';cam=[695,-108,23];const pan=S((t-4.8)/6.2);
-        target=[L(470,1060,pan),0,7];fov=49;exteriorBlend=1;
+        view='stationary-wide';cam=[735,-118,22];
+        // Pan from a fixed observation point; no follow translation. Keep the airframe
+        // in frame through the stylized incident beat, with room ahead of its nose.
+        target=[x+12,0,6.5];fov=L(48,30,C((Math.abs(x-735)-110)/240));exteriorBlend=1;
       }
       if(t>9){phase='Incident transition';pos[2]=4.63;}
     }
@@ -76,6 +82,23 @@
       g.box(920,232,0,58,35,11,[.37,.42,.46]);g.box(920,232,11,60,37,1.5,[.29,.33,.37]);
       g.box(365,208,0,11,11,28,[.33,.39,.45]);g.box(365,208,28,17,17,6,[.31,.40,.49]);
       for(let i=0;i<9;i++){const x=505+i*43,y=105+random(i+8)*37;g.box(x,y,0,21,19,6+random(i+33)*5,[.30,.34,.38]);}
+      // Illustrative Indonesian airport architecture: low terracotta pavilions, glass
+      // concourses, planted grounds and jet bridges. Not an actual airport site plan.
+      const roof=(x,y,z,w,d,h)=>{const a=[x-w/2,y-d/2,z],b=[x+w/2,y-d/2,z],c=[x+w/2,y+d/2,z],e=[x-w/2,y+d/2,z],r=[x-w*.28,y,z+h],q=[x+w*.28,y,z+h],col=[.48,.24,.18];g.quad(a,b,q,r,col);g.quad(e,r,q,c,col);g.tri(a,r,e,col);g.tri(b,c,q,col);};
+      g.flat(365,915,120,172,.015,[.30,.32,.34]);
+      for(let i=0;i<7;i++){const x=35+i*98,y=-154;g.box(x,y,0,60,32,10,[.46,.43,.38]);g.box(x,y+16,2,53,.5,5,[.27,.38,.44]);roof(x,y,10,66,38,7);roof(x,y,15,39,23,5);for(let j=0;j<8;j++)g.box(x-26+j*7,y+16.5,0,.65,1,8,[.53,.49,.43]);}
+      for(let i=0;i<5;i++){const x=510+i*66;for(let j=0;j<10;j++)g.box(x-29+j*6.4,175,3,.8,.9,10,[.51,.55,.58]);g.box(x-14,157,4,5.5,39,3.2,[.48,.52,.55]);g.box(x-14,141,0,2,2,5,[.40,.43,.45]);g.box(x+12,155,0,7,3,2.5,[.62,.61,.54]);}
+      for(let i=0;i<42;i++){const x=20+i*23,y=(i%2?1:-1)*(85+random(i+521)*23),h=3+random(i+522)*4;g.box(x,y,0,.65,.65,h,[.26,.25,.20]);g.box(x,y,h*.65,4.5,4.5,3.2,[.17,.30,.22]);}
+      for(let i=0;i<12;i++){const x=405+i*41,y=135;g.box(x,y,0,.45,.45,15,[.44,.47,.49]);g.box(x,y,14.5,4,1,1,[.68,.69,.66]);}
+      for(let i=0;i<4;i++){const x=420+i*110;g.flat(x,x+28,126,126.45,.055,[.77,.65,.28]);g.flat(x,x+.4,126,160,.055,[.77,.65,.28]);}
+      // Parked aircraft silhouettes on the illustrated apron, separate from arrival runway.
+      for(const x of [440,660,858]){const y=145,c=[.65,.69,.72],tail=[.20,.30,.43];
+        for(let k=0;k<10;k++){const a=k*PI/5,b=(k+1)*PI/5;const p=(dy,r,ang)=>[x+r*Math.cos(ang),y+dy,3.2+r*Math.sin(ang)];g.quad(p(-11,1.7,a),p(12,1.7,a),p(12,1.7,b),p(-11,1.7,b),c);g.tri(p(-11,1.7,a),[x,y-15,3.2],p(-11,1.7,b),c);g.tri(p(12,1.7,a),p(12,1.7,b),[x,y+16,3.2],c);}
+        g.quad([x-1,y-2,3.1],[x-13,y+4,3.0],[x-14,y+7,3.0],[x-1,y+5,3.1],c);g.quad([x+1,y-2,3.1],[x+13,y+4,3.0],[x+14,y+7,3.0],[x+1,y+5,3.1],c);g.tri([x,y+8,4.5],[x,y+14,4.5],[x,y+14,10.4],tail);
+        for(const dx of [-5,5])g.box(x+dx,y+1,1.3,2.1,4,2,[.44,.49,.53]);
+      }
+
+
     }
     for(let i=0;i<32;i++){const x=930+random(i+77)*350,y=(random(i+103)-.5)*350;g.box(x,y,0,9+random(i)*6,10,5,[.32,.29,.26]);g.box(x,y,5,12,12,1.8,[.20,.22,.23]);}
     return new Float32Array(g.d);
@@ -106,10 +129,10 @@
       for(let i=0;i<arr.length;i+=27){let v=[toCam(arr[i],arr[i+1],arr[i+2]),toCam(arr[i+9],arr[i+10],arr[i+11]),toCam(arr[i+18],arr[i+19],arr[i+20])];if(v.every(p=>p[2]<.5))continue;
         if(!ground){let n=cross(sub(v[1],v[0]),sub(v[2],v[0]));if(dot(n,v[0])>=0)continue;}
         if(v.some(p=>p[2]<.5))v=clip(v);if(v.length<3)continue;const depth=v.reduce((d,p)=>d+p[2],0)/v.length;const points=v.map(p=>[ww/2+p[0]*focal/p[2],hh/2-p[1]*focal/p[2]]);if(points.every(p=>p[0]<0)||points.every(p=>p[0]>ww)||points.every(p=>p[1]<0)||points.every(p=>p[1]>hh))continue;
-        const nx=arr[i+3],ny=arr[i+4],nz=arr[i+5],n=unit([rot[0]*nx+rot[3]*ny+rot[6]*nz,rot[1]*nx+rot[4]*ny+rot[7]*nz,rot[2]*nx+rot[5]*ny+rot[8]*nz]);const lit=Math.max(0,dot(n,[.4,-.5,.7]));const lighting=(this.storm?(this.arrival?.62:.47):.56)+lit*(this.storm?.52:.65);const fog=Math.min(.95,1-Math.exp(-Math.max(0,depth)*(this.storm?(this.arrival?.00135:.0022):.00042)));const haze=this.storm?[.085,.13,.195]:[.49,.58,.69];let color=[arr[i+6],arr[i+7],arr[i+8]].map((x,k)=>Math.round(C(L(x*lighting*(this.storm?(ground?[.75,.80,.92][k]:[.74,.86,1.04][k]):1),haze[k],fog))*255));const item={points,depth,fill:`rgb(${color.join(',')})`};if(ground){this.fill(item);}else this.list.push(item);
+        const nx=arr[i+3],ny=arr[i+4],nz=arr[i+5],n=unit([rot[0]*nx+rot[3]*ny+rot[6]*nz,rot[1]*nx+rot[4]*ny+rot[7]*nz,rot[2]*nx+rot[5]*ny+rot[8]*nz]);const lit=Math.max(0,dot(n,[.4,-.5,.7]));const lighting=(this.storm?(this.arrival?.62:.47):.56)+lit*(this.storm?.52:.65);const fog=Math.min(.95,1-Math.exp(-Math.max(0,depth)*(this.storm?(this.arrival?.00135:.0022):.00042)));const haze=this.storm?[.085,.13,.195]:[.49,.58,.69];let color=[arr[i+6],arr[i+7],arr[i+8]].map((x,k)=>Math.round(C(L(x*lighting*(this.storm?(ground?[.75,.80,.92][k]:[.74,.86,1.04][k]):1),haze[k],fog))*255));const item={points,depth,fill:`rgb(${color.join(',')})`,seal:!ground&&this.arrival};if(ground){this.fill(item);}else this.list.push(item);
       }
     }
-    fill(item){const ctx=this.ctx;ctx.fillStyle=item.fill;ctx.beginPath();ctx.moveTo(...item.points[0]);for(let i=1;i<item.points.length;i++)ctx.lineTo(...item.points[i]);ctx.closePath();ctx.fill();}
+    fill(item){const ctx=this.ctx;ctx.fillStyle=item.fill;ctx.beginPath();ctx.moveTo(...item.points[0]);for(let i=1;i<item.points.length;i++)ctx.lineTo(...item.points[i]);ctx.closePath();ctx.fill();if(item.seal){ctx.strokeStyle=item.fill;ctx.lineWidth=.65;ctx.stroke();}}
     finish(){this.list.sort((a,b)=>b.depth-a.depth);for(const item of this.list)this.fill(item);this.list.length=0;}
   }
   function glow(ctx,x,y,r,color,strength=1){if(!Number.isFinite(x+y+r)||r<=0)return;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${color},${strength})`);g.addColorStop(.24,`rgba(${color},${strength*.42})`);g.addColorStop(1,`rgba(${color},0)`);ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}
@@ -124,7 +147,7 @@
       if(storm){ctx.fillStyle='rgba(9,20,37,.13)';ctx.fillRect(0,0,w,h);}
     }
     rain(ctx,w,h,t,count=230,weight=1){ctx.save();ctx.lineCap='round';for(let i=0;i<count;i++){const z=.35+random(i+99)*.65,v=(330+z*780)*weight,x=((random(i+21)*w-t*v*.24)%w+w)%w,y=(random(i+200)*h+t*v)%h;ctx.strokeStyle=`rgba(204,224,249,${(.12+.22*z)*weight})`;ctx.lineWidth=.45+z*1.1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-14*z,y+36*z);ctx.stroke();}ctx.restore();}
-    lightning(ctx,w,h,t,local){let flash=0;for(const v of [1.9,5.8,8.65,10.7])flash=Math.max(flash,Math.max(0,1-Math.abs(local-v)/.27));if(flash===0)return;const x=w*.77;glow(ctx,x,h*.13,h*.85,'184,208,255',flash*.28);ctx.save();ctx.strokeStyle=`rgba(226,237,255,${flash*.8})`;ctx.lineWidth=2.5;ctx.shadowBlur=15;ctx.shadowColor='#b5d2ff';ctx.beginPath();ctx.moveTo(x,h*.025);for(let i=1;i<7;i++)ctx.lineTo(x+(random(i+93)-.5)*w*.10,i*h*.056);ctx.stroke();ctx.restore();}
+    lightning(ctx,w,h,t,local){let flash=0;for(const v of [1.9,5.8,8.65,10.7])flash=Math.max(flash,Math.max(0,1-Math.abs(local-v)/.27));if(flash===0)return;const x=w*.77;glow(ctx,x,h*.13,h*.85,'184,208,255',flash*.48);ctx.save();ctx.strokeStyle=`rgba(226,237,255,${flash*.95})`;ctx.lineWidth=3.2;ctx.shadowBlur=15;ctx.shadowColor='#b5d2ff';ctx.beginPath();ctx.moveTo(x,h*.025);for(let i=1;i<7;i++)ctx.lineTo(x+(random(i+93)-.5)*w*.10,i*h*.056);ctx.stroke();ctx.restore();}
     runwayLights(ctx,s,w,h){if(!s.terrain)return;for(let x=0;x<=870;x+=25){for(const y of [-23,23,0]){const p=this.mesh.project([x,y,.18]);if(!p||p[0]<-30||p[0]>w+30||p[1]<0||p[1]>h)continue;const r=C(260/p[2],.8,7),color=s.storm?'220,235,255':'246,226,188';glow(ctx,p[0],p[1],r*3.7,color,s.storm?.56:.36);ctx.fillStyle='rgba(239,242,246,.9)';ctx.beginPath();ctx.arc(p[0],p[1],r*.43,0,PI*2);ctx.fill();if(s.storm){ctx.fillStyle='rgba(195,214,237,.12)';ctx.fillRect(p[0]-r*.35,p[1]+r*.5,r*.7,r*5);}}}}
     airportLights(ctx,s,w,h,t){
       if(!s.arrival)return;
@@ -136,6 +159,8 @@
       for(let i=0;i<8;i++){const x=490+i*46,y=139+random(i+471)*10;lights.push([x+4.5,y-1.3,1.4,'250,221,165',.8]);}
       for(let i=0;i<18;i++){const x=480+i*22,y=(i%2?1:-1)*(75+random(i+803)*60);lights.push([x,y,8+random(i+32)*5,'248,207,151',.75]);}
       for(let i=0;i<32;i++){const x=930+random(i+77)*350,y=(random(i+103)-.5)*350;lights.push([x,y-5.1,2.5,'242,179,104',.6]);}
+      for(let i=0;i<12;i++){const x=405+i*41;lights.push([x-1.5,135,15,'235,242,255',1.6],[x+1.5,135,15,'235,242,255',1.6]);}
+      for(let i=0;i<7;i++){const x=35+i*98;for(let j=0;j<7;j++)lights.push([x-24+j*8,-137.2,5,'252,214,158',1.1]);}
       for(const [x,y,z,color,power] of lights){const p=this.mesh.project([x,y,z]);if(!p||p[0]<-35||p[0]>w+35||p[1]<0||p[1]>h)continue;const r=C(500/p[2],1.1,6.5),strength=power*Math.exp(-p[2]*.0005);glow(ctx,p[0],p[1],r*5.5,color,C(strength*.78));ctx.fillStyle=`rgba(${color},${C(strength)})`;ctx.fillRect(p[0]-r*.5,p[1]-r*.38,r,r*.76);}
     }
     logo(ctx,w,h,t,s){const q=S(t/3.6);ctx.fillStyle=`rgba(8,18,34,${.8*q})`;ctx.fillRect(0,0,w,h);const fade=1-S((t-5.8)/1.2);ctx.save();ctx.globalAlpha=q*fade;ctx.fillStyle='#f2f5f8';ctx.font='italic 800 100px Arial, sans-serif';ctx.textAlign='left';const label='AERO-S';const m=ctx.measureText('AERO-SIM').width,x=(w-m)/2;ctx.fillText(label,x,h*.55);const ix=x+ctx.measureText(label).width+13;ctx.fillText('M',ix+ctx.measureText('I').width-10,h*.55);ctx.translate(ix,h*.49);ctx.fillStyle='#dceaf5';ctx.beginPath();ctx.moveTo(0,-40);ctx.lineTo(5,-5);ctx.lineTo(25,9);ctx.lineTo(25,17);ctx.lineTo(4,9);ctx.lineTo(4,32);ctx.lineTo(10,39);ctx.lineTo(10,44);ctx.lineTo(0,40);ctx.lineTo(-10,44);ctx.lineTo(-10,39);ctx.lineTo(-4,32);ctx.lineTo(-4,9);ctx.lineTo(-25,17);ctx.lineTo(-25,9);ctx.lineTo(-5,-5);ctx.closePath();ctx.fill();ctx.restore();ctx.save();ctx.globalAlpha=q*fade;ctx.textAlign='right';ctx.font='500 24px Arial';ctx.fillStyle='#e2e8ef';ctx.fillText('MF Studio',w*.94,h*.88);ctx.restore();}
@@ -143,12 +168,20 @@
       if(sid===3){const q=S(local/.9)*(1-S((local-5.1)/.9));ctx.fillStyle='rgba(5,12,24,.23)';ctx.fillRect(0,0,w,h);ctx.save();ctx.globalAlpha=q;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='600 48px Arial';ctx.fillText('FAMILY ASSISTANCE CENTER',w/2,h*.46);ctx.font='400 42px Arial';ctx.fillText('SIMULATION',w/2,h*.54);ctx.font='400 24px Arial';ctx.fillText('EX 2026  |  DPS – CGK',w/2,h*.64);ctx.restore();ctx.globalAlpha=S((local-5.0)/1);ctx.drawImage(this.images.apron,0,0,w,h);ctx.globalAlpha=1;ctx.restore();return true;}
       if(sid===4&&local<2.6){ctx.drawImage(this.images.apron,0,0,w,h);}
       else if(sid===5||sid===6){this.rain(ctx,w,h,sec,240,.92);this.lightning(ctx,w,h,sec,local);const plate=sid===6||local>8.4?this.images.copilot:this.images.wing;ctx.drawImage(plate,0,0,w,h);if(sid===6)glow(ctx,w*.73,h*.19,h*.36,'170,197,242',.055*Math.max(0,1-Math.abs(local-5.8)/.4));}
-      else {this.mesh.begin(s,w,h);if(s.terrain)this.mesh.draw(s.arrival?this.mesh.arrivalGround:this.mesh.ground,[0,0,0],this.mesh.identity,true);if(!s.cockpit){const rot=this.mesh.rotation(s);this.mesh.draw(this.mesh.aircraft,s.pos,rot);if(s.gear)this.mesh.draw(this.mesh.gear,s.pos,rot);if(s.tug)this.mesh.draw(this.mesh.tug,[s.pos[0]+23,s.pos[1],0]);}if(this.mesh.finish)this.mesh.finish();ctx.drawImage(this.mesh.canvas,0,0,w,h);this.runwayLights(ctx,s,w,h);this.airportLights(ctx,s,w,h,sec);
+      else {this.mesh.begin(s,w,h);if(s.terrain)this.mesh.draw(s.arrival?this.mesh.arrivalGround:this.mesh.ground,[0,0,0],this.mesh.identity,true);
+        if(s.arrival){
+          // Ground lights belong BEHIND the opaque aircraft. Never paint them over its skin.
+          if(this.mesh.finish)this.mesh.finish();ctx.drawImage(this.mesh.canvas,0,0,w,h);this.runwayLights(ctx,s,w,h);this.airportLights(ctx,s,w,h,sec);
+          if(!s.cockpit){this.mesh.begin(s,w,h);const rot=this.mesh.rotation(s);this.mesh.draw(this.mesh.aircraft,s.pos,rot);if(s.gear)this.mesh.draw(this.mesh.gear,s.pos,rot);if(this.mesh.finish)this.mesh.finish();ctx.drawImage(this.mesh.canvas,0,0,w,h);}
+        }else{if(!s.cockpit){const rot=this.mesh.rotation(s);this.mesh.draw(this.mesh.aircraft,s.pos,rot);if(s.gear)this.mesh.draw(this.mesh.gear,s.pos,rot);if(s.tug)this.mesh.draw(this.mesh.tug,[s.pos[0]+23,s.pos[1],0]);}if(this.mesh.finish)this.mesh.finish();ctx.drawImage(this.mesh.canvas,0,0,w,h);this.runwayLights(ctx,s,w,h);this.airportLights(ctx,s,w,h,sec);}
         if(s.storm){this.rain(ctx,w,h,sec,sid===9?310:240);this.lightning(ctx,w,h,sec,local);}
         if((sid===9||(sid===10&&s.view==='stationary-release'))&&s.exteriorBlend<1){ctx.globalAlpha=1-s.exteriorBlend;ctx.drawImage(this.images.cockpit,0,0,w,h);ctx.globalAlpha=1;}
-        if(sid===10&&s.view==='stationary-release'&&local<.76){const shadow=S((local-.12)/.21)*(1-S((local-.44)/.32));ctx.fillStyle=`rgba(7,12,21,${shadow*.68})`;ctx.fillRect(0,0,w,h);}
+        if(sid===10&&s.view==='stationary-release'&&local<.72){const shadow=S(local/.28)*(1-S((local-.40)/.32));ctx.fillStyle=`rgba(7,12,21,${shadow})`;ctx.fillRect(0,0,w,h);}
         if(sid===10&&local>8.7){const origin=this.mesh.project(add(s.pos,[0,0,-1]));if(origin){const q=S((local-8.7)/1.1);glow(ctx,origin[0],origin[1],w*.14,'241,126,53',.42*q);for(let i=0;i<22;i++){const a=(random(i+41)+local*.26)%1;const x=origin[0]+(random(i+3)-.5)*w*.12-a*w*.07,y=origin[1]-a*h*.24;glow(ctx,x,y,h*(.035+.07*a),'34,39,48',q*.32*(1-a));}}}
-        if(sid===10&&local>9.3){const q=S((local-9.3)/1.7);ctx.globalAlpha=q;ctx.drawImage(this.images.aftermath,0,0,w,h);ctx.globalAlpha=1;}
+        if(sid===10&&local>=8.82&&local<9.12){const q=1-S((local-8.82)/.30);ctx.fillStyle=`rgba(241,160,101,${q*.20})`;ctx.fillRect(0,0,w,h);}
+        // Dip through rain/darkness and CUT, rather than crossfade two airframes.
+        // The aircraft is never made semi-transparent to transition between shots.
+        if(sid===10&&local>9.35){const q=S((local-9.35)/.55);if(local<9.9){ctx.fillStyle=`rgba(7,13,24,${q})`;ctx.fillRect(0,0,w,h);}else{ctx.drawImage(this.images.aftermath,0,0,w,h);ctx.fillStyle=`rgba(7,13,24,${1-S((local-9.9)/1.1)})`;ctx.fillRect(0,0,w,h);}}
       }
       if(sid===2)this.logo(ctx,w,h,local,s);
       if(sid===4){ctx.textAlign='left';ctx.font='500 27px Arial';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillStyle='#f6f7fa';ctx.fillText('EX 2026  |  DPS – CGK',w*.045,h*.10);ctx.shadowBlur=0;}
