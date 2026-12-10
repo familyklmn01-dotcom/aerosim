@@ -1,0 +1,12 @@
+# R06 — English dialogue and exercise playback
+
+Apply this delta over the complete R05 deployment, preserving every existing asset. No build or Netlify configuration change. The 150-second scenario is now available through Play Simulation when media and English voices are available. The Guest experience remains limited to 25 seconds in the UI. Schedule playback only after a successful manual sound check on the actual device; browsers may block automatic media or speech. Keep the tab active during the exercise.
+
+## Opening replacement
+The Creative Pack is a separate production handoff, not footage. Keep the current opening until the new two 7-second silent clips are ready. Place the new H.264 files in `assets/media/shot_01.mp4` and `assets/media/shot_02.mp4`; the normal media selection prefers them over the existing opening clips. Use 1920 x 1080 at 24 fps. Do not embed music, dialogue or a second disclaimer. The master timeline supplies audio and the English disclaimer.
+
+## English dialogue
+Use Automatic or Browser voices. English voices are selected per character; availability and naturalness depend on the device. No old synthetic dialogue is used. The optional replacement recording names, lines and nominal durations are listed in `assets/SCN01-EN-VOICE-MANIFEST.csv`. Place clean English WAV recordings in `assets/audio/` using those names. The companion SRT uses nominal timing and is for offline editing only; the player displays English captions based on its active speech. If a slow utterance crosses a scene boundary, the player holds the outgoing scene, pauses the backing tracks and resumes at the next boundary after speech finishes. A stalled utterance triggers a pause rather than an indefinite hold. The real running time can exceed 150 seconds; the fixed Guest preview cutoff still applies. Seek resumes live browser speech approximately.
+
+## Release gate
+Native Chromium media playback and controls were checked with mocked authentication, transport and speech callbacks. Actual device English voices, scheduled autoplay, WebGL and live Netlify Deploy Preview still need acceptance testing. The existing client-side authentication and static media hosting are not a secure production access-control system. This release is suitable for controlled exercise testing, not verified for public production deployment. Check the licenses for supplied sound effects before publication. No direct GitHub or Netlify changes.

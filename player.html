@@ -31,7 +31,7 @@
           <canvas id="fxOverlayCanvas" class="fx-layer" width="1280" height="720" aria-hidden="true"></canvas>
           <div id="missingMedia" class="missing-media hidden"><span>MEDIA UNAVAILABLE</span><strong id="missingTitle"></strong><small id="missingPath"></small></div>
           <div id="filmCaption" class="film-caption hidden"></div>
-          <div id="filmDisclaimer" class="film-disclaimer">Video ini merupakan dramatisasi fiktif yang disusun khusus untuk kepentingan simulasi dan pelatihan. Tidak merepresentasikan kejadian penerbangan yang sebenarnya.</div>
+          <div id="filmDisclaimer" class="film-disclaimer">This fictional dramatization is for simulation and training purposes only. It does not depict an actual aviation incident.</div>
         </div>
 
         <div id="standbyOverlay" class="standby-overlay">
@@ -43,9 +43,9 @@
             </p>
             <div id="countdownDisplay" class="countdown-big hidden">00:00:00</div>
 
-            <p id="assetStatus" role="status">Checking production media…</p>
+            <p id="assetStatus" role="status">Checking simulation media…</p>
             <div class="standby-actions">
-              <button id="btnTechnicalPreview" class="btn btn-secondary hidden">Technical Preview (Incomplete Media)</button>
+              <button id="btnTechnicalPreview" class="btn btn-secondary hidden">Media Diagnostics</button>
               <button id="btnArmAndPlayNow" class="btn btn-primary" disabled>
                 &#9654; Play Simulation
               </button>
@@ -66,7 +66,7 @@
             <div class="role-tag admin-tag">PREVIEW LIMIT REACHED</div>
             <h2>Preview Complete</h2>
             <p>
-              Anda baru saja menyaksikan pratinjau 25 detik awal. Adegan cuaca ekstrem, Mayday, overrun di luar landasan, laporan Station Manager CGK, hingga aktivasi ECC &amp; FAC tersedia pada akses <strong>Admin</strong>.
+              You have watched the first 25 seconds. Full simulation playback is available to <strong>Admin</strong> users.
             </p>
             <div class="standby-actions">
               <button id="btnReplayTeaser" class="btn btn-secondary">&#8634; Replay Teaser</button>
@@ -142,12 +142,12 @@
 
       <hr class="panel-divider" />
 
-      <section id="voiceSettings" class="voice-settings" aria-label="Review dialogue settings">
-        <h4>Review Dialogue Source</h4>
+      <section id="voiceSettings" class="voice-settings" aria-label="Dialogue settings">
+        <h4>Dialogue Source</h4>
         <label for="voiceMode">Dialogue source</label>
-        <select id="voiceMode"><option value="auto">Automatic — recorded, then browser</option><option value="browser">Browser voices</option><option value="recorded">Recorded files only</option><option value="draft">Recorded / previous draft</option></select>
+        <select id="voiceMode"><option value="auto">Automatic — recorded, then browser</option><option value="browser">Browser voices</option><option value="recorded">Recorded files only</option></select>
         <div id="roleVoices"></div>
-        <p id="voiceStatus" role="status">Browser voices depend on this device. Settings apply to Admin Technical Preview only.</p>
+        <p id="voiceStatus" role="status">English browser voices depend on this device. Test speech before the exercise.</p>
       </section>
       <hr class="panel-divider" />
       <div class="chapter-list">
@@ -155,7 +155,7 @@
         <button class="chapter-btn" data-seek="0">00:00 — 01–02: AERO-SIM &amp; MF Studio</button>
         <button class="chapter-btn" data-seek="14">00:14 — 03–04: FAC Title &amp; DPS Departure</button>
         <button class="chapter-btn" data-seek="34">00:34 — 05–07: Adverse Weather, Mayday &amp; ATC</button>
-        <button class="chapter-btn" data-seek="67">01:07 — 08–10: HO Coordination, Cockpit &amp; Overrun</button>
+        <button class="chapter-btn" data-seek="67">01:07 — 08–10: OCC Coordination, Cockpit &amp; Overrun</button>
         <button class="chapter-btn" data-seek="100">01:40 — 11–12: Community Impact &amp; Initial Response</button>
         <button class="chapter-btn" data-seek="120">02:00 — 13–15: Station Manager CGK, ECC/FAC &amp; Closing</button>
       </div>

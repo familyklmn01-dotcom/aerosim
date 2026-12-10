@@ -43,8 +43,8 @@
 
   if (authModeHint && typeof isFirebaseConfigured !== "undefined") {
     authModeHint.textContent = isFirebaseConfigured
-      ? "Terhubung ke Firebase Authentication"
-      : "Mode Uji Lokal Aktif (Default: admin@aerosim.id / admin123)";
+      ? "Connected to Firebase Authentication"
+      : "Local access mode — controlled exercise use only.";
   }
 
   if (btnGuest) {
@@ -72,11 +72,11 @@
             saveSession("admin", email);
             window.location.href = "dashboard.html";
           } else {
-            throw new Error("Email atau kata sandi Admin salah.");
+            throw new Error("Invalid admin email or password.");
           }
         }
       } catch (err) {
-        loginError.textContent = err.message || "Gagal melakukan autentikasi Admin.";
+        loginError.textContent = err.message || "Admin authentication failed.";
         loginError.classList.remove("hidden");
       }
     });

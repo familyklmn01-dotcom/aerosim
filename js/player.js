@@ -16,15 +16,15 @@
   const probeFailures = new Map();
   let previewSummary = "";
   let checked = false, ready = false, technical = false, state = "standby", elapsed = 0, origin = 0, frame = 0;
-  let scrubbing = false, resumeAfterScrub = false;
+  let scrubbing = false, resumeAfterScrub = false, dialogueHold = null, mediaReady = false;
   let fullscreenTimer = 0, fullscreenState = "";
   seek.max = String(limit);
   let active = null, schedule = null, mode = "minutes", videoPending = false, videoEpoch = 0;
   const mixer = new window.AeroAudioMixer(tracks, fault);
-  // Review-only reconstruction; never unlock production media or the Guest/scheduler gate.
+  // Approved training renderer; Guest is limited to the same 25-second teaser.
   const flight = admin && window.AeroFlight ? new window.AeroFlight() : null;
-  const trackerScene = s => technical && admin && !!window.AeroFlightTracker && s.id===4;
-  const flightScene = s => trackerScene(s) || (technical && admin && flight && flight.supports(s.id));
+  const trackerScene = s => !!window.AeroFlightTracker && s.id===4;
+  const flightScene = s => trackerScene(s) || (admin && flight && flight.supports(s.id));
   const startButtons = [$("btnArmAndPlayNow"), $("btnArmStandbyOnly"), $("btnSetSchedule"), $("btnReplayTeaser")];
   const chapters = [...document.querySelectorAll(".chapter-btn")];
   const setStartEnabled = enabled => [...startButtons, ...chapters].forEach(b => b.disabled = !enabled);
@@ -36,7 +36,7 @@
     text("playerRoleBadge", "GUEST · 25S TEASER"); document.querySelector(".player-layout").classList.add("guest-full-width");
     text("standbySubtext", "Watch the first 25 seconds of EX 2026 with a preview watermark.");
   }
-  const mediaFor = s => technical && admin && !available.has(s.media) && s.reviewMedia && available.has(s.reviewMedia) ? s.reviewMedia : s.media;
+  const mediaFor = s => !available.has(s.media) && s.reviewMedia && available.has(s.reviewMedia) ? s.reviewMedia : s.media;
   const shotAt = sec => shots.find(s => sec >= s.start && sec < s.end) || shots.at(-1);
   const mmss = sec => `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(Math.floor(sec%60)).padStart(2,"0")}`;
   const clamp = (x,a,b) => Math.min(b, Math.max(a,x));
@@ -63,7 +63,7 @@
     seek.setAttribute("aria-valuetext", `${mmss(elapsed)} of ${mmss(limit)}`);
     hide("previewMediaStatus", !(admin && technical));
     text("previewMediaStatus", previewSummary);
-    text("currentShot", state === "standby" ? "Standby" : state === "ended" ? "Complete" : active ? `Scene ${String(active.id).padStart(2,"0")} · ${state === "paused" ? "Paused" : technical ? (flightScene(active) ? (trackerScene(active) ? "Flight Tracker" : "Flight Reconstruction") : mediaFor(active)!==active.media ? "Review Footage" : "Technical Preview") : "Cinema"}` : "Complete");
+    text("currentShot", state === "standby" ? "Standby" : state === "ended" ? "Complete" : active ? `Scene ${String(active.id).padStart(2,"0")} · ${state === "paused" ? "Paused" : dialogueHold ? "Completing dialogue" : "Cinema"}` : "Complete");
   }
   // Media elements can load local files and some HTTP sources that fetch() cannot.
   // Do not let a CORS/network failure in the inventory block decodable media.
@@ -115,14 +115,14 @@
     const list = new Map();
     for (const s of shots.filter(s => s.start < limit)) {
       list.set(s.media, {kind:s.type === "video" ? "video" : "image", required:true});
-      if (admin && s.reviewMedia) list.set(s.reviewMedia,{kind:"video",required:false});
+      if (s.reviewMedia) list.set(s.reviewMedia,{kind:"video",required:false});
       if (s.foreground) list.set(s.foreground,{kind:"image",required:false});
       if (s.voice) list.set(s.voice,{kind:"audio",required:true});
       if (admin && s.reviewVoice) list.set(s.reviewVoice,{kind:"audio",required:false});
     }
     for (const t of tracks) {
       list.set(t.src, {kind:"audio",required:true});
-      if (admin && t.reviewSrc) list.set(t.reviewSrc,{kind:"audio",required:false});
+      if (t.reviewSrc) list.set(t.reviewSrc,{kind:"audio",required:false});
     }
     const queue = [...list];
     async function worker() { while (queue.length) {
@@ -132,21 +132,27 @@
     await Promise.all(Array.from({length:6},worker));
     if (flight) await flight.loading;
     const visibleShots = shots.filter(s=>s.start<limit);
-    const visualCount = visibleShots.filter(s=>available.has(s.media)||(admin&&s.reviewMedia&&available.has(s.reviewMedia))).length;
-    const stemCount = tracks.filter(t=>available.has(t.src)||(admin&&t.reviewSrc&&available.has(t.reviewSrc))).length;
+    const visualCount = visibleShots.filter(s=>flightScene(s)?(trackerScene(s)||flight.ready):available.has(mediaFor(s))).length;
+    const stemCount = tracks.filter(t=>available.has(t.src)||(t.reviewSrc&&available.has(t.reviewSrc))).length;
     const voiceShots=visibleShots.filter(s=>s.voice);
     const voiceCount=voiceShots.filter(s=>available.has(s.voice)).length;
-    const draftVoiceCount=voiceShots.filter(s=>!available.has(s.voice)&&admin&&s.reviewVoice&&available.has(s.reviewVoice)).length;
-    previewSummary = `Media check: ${visualCount}/${visibleShots.length} visuals · ${stemCount}/${tracks.length} sound tracks · ${voiceCount}/${voiceShots.length} dialogue files. ${draftVoiceCount ? `${draftVoiceCount}/${voiceShots.length} offline synthetic draft voices (Admin review only).` : voiceCount===0 ? "Subtitles are not recorded dialogue." : ""}`;
-    if (flight) previewSummary += flight.ready ? ` · Visual reconstruction active (5 scenes, including departure tracker); original opening video restored — ${flight.mesh.backend}.` : ` · Flight reconstruction unavailable: ${flight.error}`;
-    checked = true; ready = missing.size === 0; mixer.configure(available);
-    setStartEnabled(ready);
-    hide("btnTechnicalPreview", !(admin && !ready));
-    text("assetStatus", ready ? "Production media found. Playback ready; decoding will be checked during playback." : `${missing.size} required media file(s) missing. ${admin ? "Technical Preview is available; production playback and scheduling are disabled." : "Preview unavailable."}`);
-    if (admin && !ready) $("assetStatus").textContent += ` ${previewSummary}`;
+    previewSummary = `Media: ${visualCount}/${visibleShots.length} visuals · ${stemCount}/${tracks.length} sound tracks · ${voiceCount}/${voiceShots.length} recorded dialogue files.`;
+    mediaReady = visualCount===visibleShots.length && stemCount===tracks.length;
+    checked = true; mixer.configure(available);
+    refreshReadiness();
     $("assetStatus").title = [...probeFailures].map(([path,reason])=>`${path}: ${reason}`).join("\n");
   }
-  function halt() { cancelAnimationFrame(frame); frame = 0; mixer.stop(); videoEpoch++; videoPending = false; video.pause(); }
+  function refreshReadiness() {
+    if (!checked) return;
+    const voiceShots=shots.filter(s=>s.start<limit && s.voice);
+    const voiceReady=voiceShots.every(s=>mixer.useBrowser(s)?!!mixer.browser.pick(s.role):!!mixer.voiceFor(s));
+    ready=mediaReady && voiceReady;
+    setStartEnabled(ready);
+    hide("btnTechnicalPreview",true);
+    text("assetStatus",!mediaReady?"Required visual or sound media unavailable. Check deployment assets.":!voiceReady?"English voice unavailable. Enable an English voice on this device or provide recorded English dialogue.":"Simulation ready. Keep the tab active and test sound before the exercise.");
+  }
+  mixer.browser?.engine?.addEventListener?.("voiceschanged",refreshReadiness);
+  function halt() { dialogueHold=null; cancelAnimationFrame(frame); frame = 0; mixer.stop(); videoEpoch++; videoPending = false; video.pause(); }
   function fault(message) {
     if (state !== "playing") return;
     elapsed = clamp((performance.now()-origin)/1000,0,limit);
@@ -181,7 +187,7 @@
     if (s.foreground && available.has(s.foreground)) { fg.src = s.foreground; hide("foregroundLayer",false); }
     updateControls();
   }
-  image.addEventListener("error", () => { if (active && image.getAttribute("src") === active.media) { showMissing(active); if (!technical) fault("Picture decode failed. Check production media."); } });
+  image.addEventListener("error", () => { if (active && image.getAttribute("src") === mediaFor(active)) { showMissing(active); if (!technical) fault("Picture decode failed. Check production media."); } });
   video.addEventListener("error", () => { if (active && video.getAttribute("src") === mediaFor(active)) { showMissing(active); if (!technical) fault("Video decode failed. Check production media."); } });
   fg.addEventListener("error", () => hide("foregroundLayer"));
   video.addEventListener("loadedmetadata", () => {
@@ -246,15 +252,25 @@
     if (flightScene(s)) {
       if (!(trackerScene(s) ? window.AeroFlightTracker.paint(ctx,offset) : flight.paint(ctx,s.id,offset,sec,force||changed))) ctx.clearRect(0,0,canvas.width,canvas.height);
     } else { syncVideo(s,offset,force||changed); paintFX(s,sec,p); }
-    const v=mixer.voice.el;
-    const captionEnd=(mixer.voice.src===mixer.voiceFor(s) && !!mixer.voice.src&&Number.isFinite(v.duration))?v.duration:Math.min(s.end-s.start,Math.max(3,s.text.length/15));
-    const subtitle=!!s.voice && offset<captionEnd && $("chkSubtitles").checked;
+    mixer.sync(sec,s,force);
+    const v=mixer.voice.el, speaking=mixer.useBrowser(s)&&mixer.voiceEnabled&&state==="playing";
+    const captionEnd=(mixer.voice.src===mixer.voiceFor(s)&&!!mixer.voice.src&&Number.isFinite(v.duration))?v.duration:Math.min(s.end-s.start,Math.max(2,(s.speechText||s.text).split(/\s+/).length/2.15));
+    const subtitle=!!s.voice && $("chkSubtitles").checked && (speaking?mixer.browser.running:offset<captionEnd);
     text("filmCaption", subtitle?s.text:""); hide("filmCaption",!subtitle);
-    mixer.sync(sec,s,force); updateControls();
+    updateControls();
   }
   function tick(now) {
     if(state!=="playing")return;
-    elapsed=clamp((now-origin)/1000,0,limit);
+    const nextElapsed=clamp((now-origin)/1000,0,limit);
+    // Preserve context and subtitles if a slow device voice overruns a scene. The
+    // nominal film clock and backing stems hold; resume at the exact next frame.
+    if(active && nextElapsed>=active.end && (admin||active.end<limit) && mixer.dialogueInProgress(active)) {
+      if(!dialogueHold){dialogueHold={since:now,boundary:active.end};elapsed=active.end-.001;video.pause();mixer.suspendTracks();text("filmCaption",$("chkSubtitles").checked?active.text:"");hide("filmCaption",!$("chkSubtitles").checked);}
+      origin=now-elapsed*1000;updateControls();
+      if(now-dialogueHold.since>30000){fault("Dialogue stalled. Press Resume or select another English voice.");return;}
+      frame=requestAnimationFrame(tick);return;
+    }
+    if(dialogueHold){elapsed=dialogueHold.boundary;dialogueHold=null;origin=now-elapsed*1000;}else elapsed=nextElapsed;
     if(elapsed>=limit) {
       halt(); state="ended"; updateControls();
       if(!admin){hide("guestEndOverlay",false);hide("guestWatermarkLayer");}
@@ -264,9 +280,9 @@
     render(elapsed); if(state==="playing") frame=requestAnimationFrame(tick);
   }
   function start(sec=0, qa=false, scheduled=false) {
-    if(!checked||(!ready&&!(admin&&qa)))return;
+    if(!checked||!ready)return;
     halt(); scrubbing = false; resumeAfterScrub = false; clearSchedule(scheduled?"Scheduled playback started":"Manual Playback");
-    technical=qa; mixer.setReviewMode(admin && qa); if(qa) chapters.forEach(b=>b.disabled=false); elapsed=clamp(sec,0,limit-.001); active=null; state="playing";
+    technical=false; mixer.setReviewMode(false); elapsed=clamp(sec,0,limit-.001); active=null; state="playing";
     hide("standbyOverlay");hide("guestEndOverlay");hide("guestWatermarkLayer",admin);
     origin=performance.now()-elapsed*1000; mixer.start(); render(elapsed,true);
     if(state==="playing")frame=requestAnimationFrame(tick);
@@ -323,9 +339,9 @@
   });
   $("btnFullscreen").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await wrapper.requestFullscreen();}catch(e){text("currentShot","Fullscreen unavailable in this browser.");}};
   document.addEventListener("keydown",e=>{if(document.fullscreenElement===wrapper&&e.code==="Space"&&!e.repeat&&!/^(INPUT|BUTTON|A|SELECT|TEXTAREA)$/.test(e.target?.tagName||"")){e.preventDefault();toggle();}});
-  $("chkBacksound").onchange=e=>{mixer.musicEnabled=e.target.checked;if(state==="playing")mixer.sync(elapsed,shotAt(elapsed),false);};
-  $("chkVoiceSynth").onchange=e=>{mixer.voiceEnabled=e.target.checked;if(state==="playing")mixer.sync(elapsed,shotAt(elapsed),false);};
-  $("chkSubtitles").onchange=()=>{if(active&&state!=="standby")render(elapsed);};
+  $("chkBacksound").onchange=e=>{mixer.musicEnabled=e.target.checked;if(state==="playing"&&!dialogueHold)mixer.sync(elapsed,shotAt(elapsed),false);};
+  $("chkVoiceSynth").onchange=e=>{mixer.voiceEnabled=e.target.checked;if(!e.target.checked){mixer.browser?.stop();mixer.resetElement(mixer.voice);}if(state==="playing"&&!dialogueHold)mixer.sync(elapsed,shotAt(elapsed),false);};
+  $("chkSubtitles").onchange=()=>{if(dialogueHold){text("filmCaption",$("chkSubtitles").checked?active.text:"");hide("filmCaption",!$("chkSubtitles").checked);}else if(active&&state!=="standby")render(elapsed);};
   if(admin){
     if(mixer.browser && window.AeroVoiceRoles){
       const modeSelect=$("voiceMode"), voiceBox=$("roleVoices"), roleLabels={narrator:"Narrator",atc:"ATC",copilot:"Copilot",station_ops:"Station Operations",station_mgr:"Station Manager",ecc:"ECC"};
@@ -336,11 +352,11 @@
           const label=document.createElement("label"),select=document.createElement("select");label.textContent=`${roleLabels[role]} · ${lang.toUpperCase()} · ${gender} preferred`;label.htmlFor=`voice-${role}`;select.id=label.htmlFor;
           const list=mixer.browser.voices(role), preferred=mixer.browser.pick(role);const opt=document.createElement("option");opt.value="";opt.textContent=preferred?`Automatic — ${preferred.name}`:"No matching voice installed";select.append(opt);
           for(const v of list){const option=document.createElement("option");option.value=v.voiceURI;option.textContent=v.name;select.append(option);}select.value=mixer.browser.selected[role]||"";
-          select.onchange=()=>{mixer.browser.selected[role]=select.value;mixer.browser.stop();if(state==="playing")mixer.sync(elapsed,shotAt(elapsed));};voiceBox.append(label,select);
+          select.onchange=()=>{mixer.browser.selected[role]=select.value;mixer.browser.stop();refreshReadiness();if(state==="playing"&&!dialogueHold)mixer.sync(elapsed,shotAt(elapsed));};voiceBox.append(label,select);
         }
-        text("voiceStatus",`Installed matching voices: ${mixer.browser.voices("narrator").length} Indonesian / ${mixer.browser.voices("atc").length} English. Browser speech is live; seek resumes approximately. No recorded draft plays simultaneously.`);
+        text("voiceStatus",`English voices available: ${mixer.browser.voices("narrator").length}. Live speech follows the scene; seek resumes approximately. No synthetic draft is played.`);
       }
-      modeSelect.value=mixer.voiceMode;modeSelect.onchange=()=>{mixer.setVoiceMode(modeSelect.value);if(state==="playing")mixer.sync(elapsed,shotAt(elapsed));};
+      modeSelect.value=mixer.voiceMode;modeSelect.onchange=()=>{mixer.setVoiceMode(modeSelect.value);refreshReadiness();if(state==="playing"&&!dialogueHold)mixer.sync(elapsed,shotAt(elapsed));};
       refreshVoiceOptions();mixer.browser.engine?.addEventListener?.("voiceschanged",refreshVoiceOptions);
     }
     document.querySelectorAll(".tab-btn").forEach(btn=>btn.onclick=()=>{mode=btn.dataset.mode;document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b===btn));hide("modeMinutesBox",mode!=="minutes");hide("modeExactBox",mode!=="exact");});

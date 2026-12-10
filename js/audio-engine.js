@@ -1,4 +1,4 @@
-/* File-backed continuous audio. Review voices/stems never satisfy production media gates. */
+/* Continuous training audio; approved R05 stems are used if final stems are absent. */
 (() => {
   "use strict";
   class AudioMixer {
@@ -15,10 +15,10 @@
     }
     configure(available) { this.available = available; this.setReviewMode(false); }
     select(production, review) {
-      return production && this.available.has(production) ? production : this.review && review && this.available.has(review) ? review : null;
+      return production && this.available.has(production) ? production : review && this.available.has(review) ? review : null;
     }
-    useBrowser(shot) { return !!(this.review && this.browser && shot.voice && (this.voiceMode === "browser" || (this.voiceMode === "auto" && !this.available.has(shot.voice)))); }
-    voiceFor(shot) { if(this.useBrowser(shot))return null; return this.select(shot.voice,this.voiceMode === "recorded" && this.review ? null : shot.reviewVoice); }
+    useBrowser(shot) { return !!(this.browser && shot.voice && (this.voiceMode === "browser" || (this.voiceMode === "auto" && !this.available.has(shot.voice)))); }
+    voiceFor(shot) { if(this.useBrowser(shot))return null; return this.select(shot.voice,null); }
     setVoiceMode(mode) { this.voiceMode=mode; this.browser?.stop(); this.resetElement(this.voice); this.voice.src=null;this.voice.el.removeAttribute("src");this.voice.el.load(); }
     resetElement(t) {
       t.token++; t.wanted=false; t.pending=false; t.el.pause(); t.el.playbackRate=1;
@@ -57,6 +57,14 @@
         });
       }
     }
+    // A scene boundary must not cancel an utterance that is still speaking.
+    dialogueInProgress(shot) {
+      if (!this.active || !this.voiceEnabled || !shot?.voice) return false;
+      if (this.useBrowser(shot)) return this.browser?.key===shot.id && this.browser.running;
+      const v=this.voice.el;
+      return !!this.voice.src && this.voice.src===this.voiceFor(shot) && !v.ended && !v.paused && Number.isFinite(v.duration) && v.currentTime < v.duration-.04;
+    }
+    suspendTracks() { for(const t of this.tracks) this.resetElement(t); }
     sync(sec,shot,force=false) {
       if(!this.active)return;
       const v=this.voice,src=this.voiceFor(shot),changed=src!==v.src;
@@ -69,7 +77,7 @@
       const voiceActive=recordedActive||browserActive;
       for(const t of this.tracks){
         const duck=voiceActive?(t.id==="music"?.42:t.id==="effects"?.83:t.id==="human"?.61:.70):1;
-        const base=this.review&&t.selectedSrc===t.reviewSrc?(t.reviewGain??t.gain):t.gain;
+        const base=t.selectedSrc===t.reviewSrc?(t.reviewGain??t.gain):t.gain;
         const target=base*duck;const gain=force?target:t.el.volume+(target-t.el.volume)*.10;
         this.syncElement(t,sec,this.musicEnabled&&!!t.selectedSrc,gain,force);
       }

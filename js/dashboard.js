@@ -15,21 +15,21 @@
     roleBadge.classList.add("admin");
     emailDisplay.textContent = session.email;
     instructionText.textContent =
-      "Mode Admin Aktif: Anda dapat mengatur jadwal tayang otomatis dan memutar video penuh tanpa watermark.";
+      "Admin access: schedule and play the full simulation without a watermark.";
     durationBadge.textContent = "FULL ACCESS • NO WATERMARK";
-    btnLaunch.textContent = "Buka Panel Kontrol & Putar Full →";
+    btnLaunch.textContent = "Open Simulation →";
   } else {
     roleBadge.textContent = "GUEST // PREVIEW";
-    emailDisplay.textContent = "Akses Terbatas";
+    emailDisplay.textContent = "Limited Access";
     instructionText.textContent =
-      "Mode Guest Aktif: Anda dapat menonton cuplikan pratinjau (teaser) skenario dengan watermark.";
+      "Guest access: watch a watermarked 25-second preview.";
     durationBadge.textContent = "TEASER PREVIEW • WATERMARKED";
-    btnLaunch.textContent = "Lihat Cuplikan Pratinjau →";
+    btnLaunch.textContent = "Watch Preview →";
   }
 
   function updateClock() {
     const now = new Date();
-    document.getElementById("liveSystemClock").textContent = now.toLocaleTimeString("id-ID", {
+    document.getElementById("liveSystemClock").textContent = now.toLocaleTimeString("en-GB", {
       hour12: false
     });
   }
