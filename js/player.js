@@ -23,7 +23,8 @@
   const mixer = new window.AeroAudioMixer(tracks, fault);
   // Review-only reconstruction; never unlock production media or the Guest/scheduler gate.
   const flight = admin && window.AeroFlight ? new window.AeroFlight() : null;
-  const flightScene = s => technical && admin && flight && flight.supports(s.id);
+  const trackerScene = s => technical && admin && !!window.AeroFlightTracker && s.id===4;
+  const flightScene = s => trackerScene(s) || (technical && admin && flight && flight.supports(s.id));
   const startButtons = [$("btnArmAndPlayNow"), $("btnArmStandbyOnly"), $("btnSetSchedule"), $("btnReplayTeaser")];
   const chapters = [...document.querySelectorAll(".chapter-btn")];
   const setStartEnabled = enabled => [...startButtons, ...chapters].forEach(b => b.disabled = !enabled);
@@ -62,7 +63,7 @@
     seek.setAttribute("aria-valuetext", `${mmss(elapsed)} of ${mmss(limit)}`);
     hide("previewMediaStatus", !(admin && technical));
     text("previewMediaStatus", previewSummary);
-    text("currentShot", state === "standby" ? "Standby" : state === "ended" ? "Complete" : active ? `Scene ${String(active.id).padStart(2,"0")} · ${state === "paused" ? "Paused" : technical ? (flightScene(active) ? "Flight Reconstruction" : mediaFor(active)!==active.media ? "Review Footage" : "Technical Preview") : "Cinema"}` : "Complete");
+    text("currentShot", state === "standby" ? "Standby" : state === "ended" ? "Complete" : active ? `Scene ${String(active.id).padStart(2,"0")} · ${state === "paused" ? "Paused" : technical ? (flightScene(active) ? (trackerScene(active) ? "Flight Tracker" : "Flight Reconstruction") : mediaFor(active)!==active.media ? "Review Footage" : "Technical Preview") : "Cinema"}` : "Complete");
   }
   // Media elements can load local files and some HTTP sources that fetch() cannot.
   // Do not let a CORS/network failure in the inventory block decodable media.
@@ -137,7 +138,7 @@
     const voiceCount=voiceShots.filter(s=>available.has(s.voice)).length;
     const draftVoiceCount=voiceShots.filter(s=>!available.has(s.voice)&&admin&&s.reviewVoice&&available.has(s.reviewVoice)).length;
     previewSummary = `Media check: ${visualCount}/${visibleShots.length} visuals · ${stemCount}/${tracks.length} sound tracks · ${voiceCount}/${voiceShots.length} dialogue files. ${draftVoiceCount ? `${draftVoiceCount}/${voiceShots.length} offline synthetic draft voices (Admin review only).` : voiceCount===0 ? "Subtitles are not recorded dialogue." : ""}`;
-    if (flight) previewSummary += flight.ready ? ` · Visual reconstruction active (5 scenes); original opening video restored — ${flight.mesh.backend}.` : ` · Flight reconstruction unavailable: ${flight.error}`;
+    if (flight) previewSummary += flight.ready ? ` · Visual reconstruction active (5 scenes, including departure tracker); original opening video restored — ${flight.mesh.backend}.` : ` · Flight reconstruction unavailable: ${flight.error}`;
     checked = true; ready = missing.size === 0; mixer.configure(available);
     setStartEnabled(ready);
     hide("btnTechnicalPreview", !(admin && !ready));
@@ -170,7 +171,7 @@
     video.removeAttribute("src"); video.load(); image.removeAttribute("src"); fg.removeAttribute("src");
     for (const id of ["sceneImageLayer","sceneVideoLayer","foregroundLayer","missingMedia"]) hide(id);
     if (flightScene(s)) {
-      if (!flight.ready) { text("missingTitle",s.shot); text("missingPath",`Flight reconstruction unavailable: ${flight.error || "renderer not ready"}`); hide("missingMedia",false); }
+      if (!trackerScene(s) && !flight.ready) { text("missingTitle",s.shot); text("missingPath",`Flight reconstruction unavailable: ${flight.error || "renderer not ready"}`); hide("missingMedia",false); }
       updateControls(); return;
     }
     const source=mediaFor(s);
@@ -243,7 +244,7 @@
       image.style.opacity=[3,15].includes(s.id) ? String(clamp(p/.13,0,1)) : "1";
     }
     if (flightScene(s)) {
-      if (!flight.paint(ctx,s.id,offset,sec,force||changed)) ctx.clearRect(0,0,canvas.width,canvas.height);
+      if (!(trackerScene(s) ? window.AeroFlightTracker.paint(ctx,offset) : flight.paint(ctx,s.id,offset,sec,force||changed))) ctx.clearRect(0,0,canvas.width,canvas.height);
     } else { syncVideo(s,offset,force||changed); paintFX(s,sec,p); }
     const v=mixer.voice.el;
     const captionEnd=(mixer.voice.src===mixer.voiceFor(s) && !!mixer.voice.src&&Number.isFinite(v.duration))?v.duration:Math.min(s.end-s.start,Math.max(3,s.text.length/15));
@@ -326,6 +327,22 @@
   $("chkVoiceSynth").onchange=e=>{mixer.voiceEnabled=e.target.checked;if(state==="playing")mixer.sync(elapsed,shotAt(elapsed),false);};
   $("chkSubtitles").onchange=()=>{if(active&&state!=="standby")render(elapsed);};
   if(admin){
+    if(mixer.browser && window.AeroVoiceRoles){
+      const modeSelect=$("voiceMode"), voiceBox=$("roleVoices"), roleLabels={narrator:"Narrator",atc:"ATC",copilot:"Copilot",station_ops:"Station Operations",station_mgr:"Station Manager",ecc:"ECC"};
+      mixer.voiceNotice=message=>text("voiceStatus",message);
+      function refreshVoiceOptions(){
+        voiceBox.replaceChildren();
+        for(const [role,[lang,gender]] of Object.entries(window.AeroVoiceRoles)){
+          const label=document.createElement("label"),select=document.createElement("select");label.textContent=`${roleLabels[role]} · ${lang.toUpperCase()} · ${gender} preferred`;label.htmlFor=`voice-${role}`;select.id=label.htmlFor;
+          const list=mixer.browser.voices(role), preferred=mixer.browser.pick(role);const opt=document.createElement("option");opt.value="";opt.textContent=preferred?`Automatic — ${preferred.name}`:"No matching voice installed";select.append(opt);
+          for(const v of list){const option=document.createElement("option");option.value=v.voiceURI;option.textContent=v.name;select.append(option);}select.value=mixer.browser.selected[role]||"";
+          select.onchange=()=>{mixer.browser.selected[role]=select.value;mixer.browser.stop();if(state==="playing")mixer.sync(elapsed,shotAt(elapsed));};voiceBox.append(label,select);
+        }
+        text("voiceStatus",`Installed matching voices: ${mixer.browser.voices("narrator").length} Indonesian / ${mixer.browser.voices("atc").length} English. Browser speech is live; seek resumes approximately. No recorded draft plays simultaneously.`);
+      }
+      modeSelect.value=mixer.voiceMode;modeSelect.onchange=()=>{mixer.setVoiceMode(modeSelect.value);if(state==="playing")mixer.sync(elapsed,shotAt(elapsed));};
+      refreshVoiceOptions();mixer.browser.engine?.addEventListener?.("voiceschanged",refreshVoiceOptions);
+    }
     document.querySelectorAll(".tab-btn").forEach(btn=>btn.onclick=()=>{mode=btn.dataset.mode;document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b===btn));hide("modeMinutesBox",mode!=="minutes");hide("modeExactBox",mode!=="exact");});
     document.querySelectorAll(".pill-min").forEach(btn=>btn.onclick=()=>{$("inputMinutesDelay").value=btn.dataset.min;});
     $("btnArmStandbyOnly").onclick=()=>{text("standbyStatusLabel",schedule?"SCHEDULED · STANDBY":"READY · SET SCHEDULE");text("assetStatus","Keep this tab active. If the browser blocks scheduled audio, press Resume.");};

@@ -1,0 +1,11 @@
+# Job B R03 — review instructions
+Apply this delta over Job B Dialogue Clarity R02 at the repository root. Commit/push to the same development branch; retain current Netlify build settings. Hard refresh the Deploy Preview and start Admin Technical Preview.
+
+- 00:00–00:14: original opening MP4s, unchanged.
+- 00:20–00:34: new original schematic flight monitor, fictional data, compressed time. At 00:32 expect en-route and FL340. At 00:34 the existing storm sequence begins.
+- Review Dialogue Source (Admin panel): Automatic prefers the production WAV for each cue, otherwise matching-language browser speech. Browser voices forces native speech. Recorded files only never uses draft voices. Recorded / previous draft restores the prior source selection. These settings only affect Admin Technical Preview. No wrong-language fallback: missing matching voice is reported in Voice Status; subtitles still available.
+- Select each role's preferred actual device voice from its language-filtered dropdown. Gender inference from names is heuristic; preview by playing the appropriate cue. Indonesian voices may need installation via Windows Settings > Time & language > Speech or another browser/OS language pack. Some browser-provided voices require internet; availability and quality vary. Browser speech cannot be precisely seeked, captured as WAV or filtered using the standard Web Speech interface. Seeking restarts estimated remaining text, and pause/mute/scene cuts cancel the current utterance. Avoid simultaneous playback in multiple tabs.
+- Music/sound mix is unchanged. Browser dialogue still triggers the existing music ducking. No echo filter is applied to browser speech; no old WAV plays concurrently.
+- External AI: use assets/SCN01-EXTERNAL-VOICE-PROMPT.md and assets/SCN01-EXTERNAL-VOICE-MANIFEST.csv, not the informal filenames in the conversation. Review the 12 returned dry WAVs and place them under assets/audio/ with exact filenames. Automatic will prefer them on the next page load. Production media completeness gate is not relaxed; voice replacement alone does not enable production/scheduling.
+
+Tests: Node logic + mock speech integration, actual Chromium Canvas/controls with mocked speech/auth/transport. Real native speech quality, HTTP playback and Netlify DP remain owner acceptance tasks. No direct GitHub action.

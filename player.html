@@ -142,6 +142,14 @@
 
       <hr class="panel-divider" />
 
+      <section id="voiceSettings" class="voice-settings" aria-label="Review dialogue settings">
+        <h4>Review Dialogue Source</h4>
+        <label for="voiceMode">Dialogue source</label>
+        <select id="voiceMode"><option value="auto">Automatic — recorded, then browser</option><option value="browser">Browser voices</option><option value="recorded">Recorded files only</option><option value="draft">Recorded / previous draft</option></select>
+        <div id="roleVoices"></div>
+        <p id="voiceStatus" role="status">Browser voices depend on this device. Settings apply to Admin Technical Preview only.</p>
+      </section>
+      <hr class="panel-divider" />
       <div class="chapter-list">
         <h4>Chapters (150 seconds)</h4>
         <button class="chapter-btn" data-seek="0">00:00 — 01–02: AERO-SIM &amp; MF Studio</button>
@@ -159,9 +167,11 @@
   <script src="js/firebase-config.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/scn01-timeline.js"></script>
+  <script src="js/browser-voice.js"></script>
   <script src="js/audio-engine.js"></script>
   <script src="js/flight-geometry.js"></script>
   <script src="js/flight-engine.js"></script>
+  <script src="js/flight-tracker.js"></script>
   <script src="js/player.js"></script>
 </body>
 </html>

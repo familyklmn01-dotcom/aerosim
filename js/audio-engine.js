@@ -4,7 +4,7 @@
   class AudioMixer {
     constructor(tracks, onError) {
       this.onError = onError; this.musicEnabled = true; this.voiceEnabled = true;
-      this.active = false; this.review = false; this.epoch = 0; this.available = new Set();
+      this.active = false; this.review = false; this.voiceMode = "auto"; this.browser = window.AeroBrowserVoice ? new window.AeroBrowserVoice(message => this.voiceNotice?.(message)) : null; this.epoch = 0; this.available = new Set();
       this.tracks = tracks.map(t => ({...t, el: new Audio(), wanted:false, pending:false, token:0}));
       this.voice = {el:new Audio(), wanted:false, pending:false, src:null, token:0};
       this.all = [...this.tracks,this.voice];
@@ -17,12 +17,14 @@
     select(production, review) {
       return production && this.available.has(production) ? production : this.review && review && this.available.has(review) ? review : null;
     }
-    voiceFor(shot) { return this.select(shot.voice,shot.reviewVoice); }
+    useBrowser(shot) { return !!(this.review && this.browser && shot.voice && (this.voiceMode === "browser" || (this.voiceMode === "auto" && !this.available.has(shot.voice)))); }
+    voiceFor(shot) { if(this.useBrowser(shot))return null; return this.select(shot.voice,this.voiceMode === "recorded" && this.review ? null : shot.reviewVoice); }
+    setVoiceMode(mode) { this.voiceMode=mode; this.browser?.stop(); this.resetElement(this.voice); this.voice.src=null;this.voice.el.removeAttribute("src");this.voice.el.load(); }
     resetElement(t) {
       t.token++; t.wanted=false; t.pending=false; t.el.pause(); t.el.playbackRate=1;
     }
     setReviewMode(review) {
-      this.review=!!review;
+      this.browser?.stop(); this.review=!!review;
       for (const t of this.tracks) {
         const selected=this.select(t.src,t.reviewSrc);
         if(t.selectedSrc===selected)continue;
@@ -31,7 +33,7 @@
       }
       const v=this.voice;this.resetElement(v);v.src=null;v.el.removeAttribute("src");v.el.load();
     }
-    stop() { this.active=false;this.epoch++;for(const t of this.all)this.resetElement(t); }
+    stop() { this.browser?.stop(); this.active=false;this.epoch++;for(const t of this.all)this.resetElement(t); }
     start() { this.active=true; }
     syncElement(t, offset, wanted, volume, force) {
       const el=t.el, entering=wanted&&!t.wanted;t.wanted=wanted;
@@ -60,8 +62,11 @@
       const v=this.voice,src=this.voiceFor(shot),changed=src!==v.src;
       if(changed){this.resetElement(v);v.src=src;if(src)v.el.src=src;else{v.el.removeAttribute("src");v.el.load();}}
       const offset=sec-shot.start;
-      const voiceActive=!!src&&this.voiceEnabled&&(!Number.isFinite(v.el.duration)||offset<v.el.duration);
-      this.syncElement(v,offset,voiceActive,.88,force||changed);
+      const browserMode=this.useBrowser(shot);
+      const recordedActive=!browserMode&&!!src&&this.voiceEnabled&&(!Number.isFinite(v.el.duration)||offset<v.el.duration);
+      this.syncElement(v,offset,recordedActive,.88,force||changed);
+      const browserActive=this.browser?.sync(sec,shot,browserMode&&this.voiceEnabled) || false;
+      const voiceActive=recordedActive||browserActive;
       for(const t of this.tracks){
         const duck=voiceActive?(t.id==="music"?.42:t.id==="effects"?.83:t.id==="human"?.61:.70):1;
         const base=this.review&&t.selectedSrc===t.reviewSrc?(t.reviewGain??t.gain):t.gain;
