@@ -20,6 +20,9 @@
   seek.max = String(limit);
   let active = null, schedule = null, mode = "minutes", videoPending = false, videoEpoch = 0;
   const mixer = new window.AeroAudioMixer(tracks, fault);
+  // Review-only reconstruction; never unlock production media or the Guest/scheduler gate.
+  const flight = admin && window.AeroFlight ? new window.AeroFlight() : null;
+  const flightScene = s => technical && admin && flight && flight.supports(s.id);
   const startButtons = [$("btnArmAndPlayNow"), $("btnArmStandbyOnly"), $("btnSetSchedule"), $("btnReplayTeaser")];
   const chapters = [...document.querySelectorAll(".chapter-btn")];
   const setStartEnabled = enabled => [...startButtons, ...chapters].forEach(b => b.disabled = !enabled);
@@ -46,7 +49,7 @@
     seek.setAttribute("aria-valuetext", `${mmss(elapsed)} of ${mmss(limit)}`);
     hide("previewMediaStatus", !(admin && technical));
     text("previewMediaStatus", previewSummary);
-    text("currentShot", state === "standby" ? "Standby" : state === "ended" ? "Complete" : active ? `Scene ${String(active.id).padStart(2,"0")} · ${state === "paused" ? "Paused" : technical ? (mediaFor(active)!==active.media ? "Review Footage" : "Technical Preview") : "Cinema"}` : "Complete");
+    text("currentShot", state === "standby" ? "Standby" : state === "ended" ? "Complete" : active ? `Scene ${String(active.id).padStart(2,"0")} · ${state === "paused" ? "Paused" : technical ? (flightScene(active) ? "Flight Reconstruction" : mediaFor(active)!==active.media ? "Review Footage" : "Technical Preview") : "Cinema"}` : "Complete");
   }
   // Media elements can load local files and some HTTP sources that fetch() cannot.
   // Do not let a CORS/network failure in the inventory block decodable media.
@@ -112,12 +115,14 @@
       if (await probe(src,item.kind)) available.add(src); else if (item.required) missing.add(src);
     }}
     await Promise.all(Array.from({length:6},worker));
+    if (flight) await flight.loading;
     const visibleShots = shots.filter(s=>s.start<limit);
     const visualCount = visibleShots.filter(s=>available.has(s.media)||(admin&&s.reviewMedia&&available.has(s.reviewMedia))).length;
     const stemCount = tracks.filter(t=>available.has(t.src)||(admin&&t.reviewSrc&&available.has(t.reviewSrc))).length;
     const voiceShots=visibleShots.filter(s=>s.voice);
     const voiceCount=voiceShots.filter(s=>available.has(s.voice)).length;
     previewSummary = `Media check: ${visualCount}/${visibleShots.length} visuals · ${stemCount}/${tracks.length} sound tracks · ${voiceCount}/${voiceShots.length} dialogue files. ${voiceCount===0 ? "Subtitles are not recorded dialogue." : ""}`;
+    if (flight) previewSummary += flight.ready ? ` · Visual reconstruction active (8 scenes) — ${flight.mesh.backend}.` : ` · Flight reconstruction unavailable: ${flight.error}`;
     checked = true; ready = missing.size === 0; mixer.configure(available);
     setStartEnabled(ready);
     hide("btnTechnicalPreview", !(admin && !ready));
@@ -149,6 +154,10 @@
     active = s; videoEpoch++; videoPending = false; video.pause();
     video.removeAttribute("src"); video.load(); image.removeAttribute("src"); fg.removeAttribute("src");
     for (const id of ["sceneImageLayer","sceneVideoLayer","foregroundLayer","missingMedia"]) hide(id);
+    if (flightScene(s)) {
+      if (!flight.ready) { text("missingTitle",s.shot); text("missingPath",`Flight reconstruction unavailable: ${flight.error || "renderer not ready"}`); hide("missingMedia",false); }
+      updateControls(); return;
+    }
     const source=mediaFor(s);
     if (!available.has(source)) { showMissing(s); return; }
     if (s.type === "video") { video.src = source; video.load(); hide("sceneVideoLayer",false); }
@@ -165,7 +174,7 @@
     }
   });
   function syncVideo(s, offset, force) {
-    if (s.type !== "video" || !available.has(mediaFor(s)) || !video.getAttribute("src")) return;
+    if (flightScene(s) || s.type !== "video" || !available.has(mediaFor(s)) || !video.getAttribute("src")) return;
     if (video.readyState >= 1 && Number.isFinite(video.duration)) {
       const target = Math.min(offset, Math.max(0,video.duration-.04));
       if (force || Math.abs(video.currentTime-target) > .22) { try { video.currentTime = target; } catch (_) {} }
@@ -183,23 +192,23 @@
     if (!available.has(mediaFor(s)) || s.effect === "none") return;
     const aftermath=s.effect === "aftermath";
     ctx.lineCap="round";
-    const rainCount=s.id===6 || s.id===5 || s.id===9 ? 0 : s.id===13 ? 115 : 75;
+    const rainCount=s.id===13 ? 245 : s.id===11 || s.id===12 ? 170 : 190;
     for (let i=0;i<rainCount;i++) {
-      const depth=.35+rand(i+500)*.65, speed=240+depth*600;
+      const depth=.35+rand(i+500)*.65, speed=330+depth*780;
       const x=((rand(i)*w-sec*speed*.20)%w+w)%w, y=(rand(i+300)*h+sec*speed)%h;
-      ctx.strokeStyle=`rgba(205,220,235,${.035+depth*.14})`; ctx.lineWidth=.55+depth;
-      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-8*depth,y+26*depth); ctx.stroke();
+      ctx.strokeStyle=`rgba(205,220,235,${.075+depth*.22})`; ctx.lineWidth=.65+depth*1.25;
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-13*depth,y+37*depth); ctx.stroke();
     }
     // Single soft light bloom, no rapid full-screen strobing.
     if (!aftermath) {
-      const local=sec-s.start, pulse=Math.max(0,1-Math.abs(local-3.8)/.48)*.10;
+      const local=sec-s.start, pulse=Math.max(...[2.4,7.9,12.4].map(v=>Math.max(0,1-Math.abs(local-v)/.35)))*.25;
       if(pulse>0){const g=ctx.createRadialGradient(w*.72,h*.08,0,w*.72,h*.08,w*.78);g.addColorStop(0,`rgba(205,224,255,${pulse})`);g.addColorStop(1,"rgba(205,224,255,0)");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
     }
     if (s.id===12 || s.id===13) {
       // Slow, localized emergency-light reflections. No full-screen strobe.
       for (const [x,rgb,phase] of [[.78,"178,52,45",0],[.92,"57,112,193",Math.PI]]) {
         const glow=ctx.createRadialGradient(w*x,h*.62,0,w*x,h*.62,w*.22);
-        const strength=.025+.035*(.5+.5*Math.sin(sec*2.1+phase));
+        const strength=.055+.11*(.5+.5*Math.sin(sec*2.1+phase));
         glow.addColorStop(0,`rgba(${rgb},${strength})`);glow.addColorStop(1,`rgba(${rgb},0)`);ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
       }
     } else if (s.id===11) {
@@ -211,14 +220,16 @@
     const s=shotAt(sec), changed=active!==s;
     if(changed)setScene(s);
     const offset=sec-s.start, p=clamp(offset/(s.end-s.start),0,1), smooth=p*p*(3-2*p);
-    if(s.type === "picture") {
+    if(!flightScene(s) && s.type === "picture") {
       const x=(smooth-.5)*1.4, y=(smooth-.5)*.6;
       image.style.transform=[3,15].includes(s.id) ? "none" : `translate(${x}%,${y}%) scale(${1.035+smooth*.025})`;
       fg.style.transform=`translate(${-x*.32}%,${-y*.32}%) scale(1.025)`;
       image.style.filter=s.id===11 ? `blur(${4.5*smooth}px)` : s.id===12 ? `blur(${4.5*(1-smooth)}px)` : "none";
       image.style.opacity=[3,15].includes(s.id) ? String(clamp(p/.13,0,1)) : "1";
     }
-    syncVideo(s,offset,force||changed); paintFX(s,sec,p);
+    if (flightScene(s)) {
+      if (!flight.paint(ctx,s.id,offset,sec,force||changed)) ctx.clearRect(0,0,canvas.width,canvas.height);
+    } else { syncVideo(s,offset,force||changed); paintFX(s,sec,p); }
     const v=mixer.voice.el;
     const captionEnd=(mixer.voice.src===s.voice&&Number.isFinite(v.duration))?v.duration:Math.min(s.end-s.start,Math.max(3,s.text.length/15));
     const subtitle=!!s.voice && offset<captionEnd && $("chkSubtitles").checked;

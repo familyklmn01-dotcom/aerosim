@@ -16,7 +16,9 @@
       ],
       "review_duration_seconds": 7,
       "review_status": "admin_technical_preview_only",
-      "review_method": "Photo-composite camera drift and lower-cloud parallax"
+      "review_method": "Photo-composite camera drift and lower-cloud parallax",
+      "active_admin_review_method": "3D aircraft tracking and moving photo sky",
+      "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {
       "scene": 2,
@@ -32,7 +34,9 @@
       ],
       "review_duration_seconds": 7,
       "review_status": "admin_technical_preview_only",
-      "review_method": "Graphic silhouette-to-letter-I transition"
+      "review_method": "Graphic silhouette-to-letter-I transition",
+      "active_admin_review_method": "3D aircraft recession and graphic aircraft-I ident",
+      "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {
       "scene": 3,
@@ -48,7 +52,9 @@
       "native_source_dimensions": [
         520,
         262
-      ]
+      ],
+      "active_admin_review_method": "Moving cloud title and dissolve to apron",
+      "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {
       "scene": 4,
@@ -64,7 +70,9 @@
       ],
       "review_duration_seconds": 14,
       "review_status": "admin_technical_preview_only",
-      "review_method": "Apron photo, ramp detail crop, airborne photo cutout with independent background movement"
+      "review_method": "Apron photo, ramp detail crop, airborne photo cutout with independent background movement",
+      "active_admin_review_method": "Apron plate, 3D tug/pushback staging, runway roll and climb",
+      "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {
       "scene": 5,
@@ -75,7 +83,9 @@
       "dimensions": [
         832,
         468
-      ]
+      ],
+      "active_admin_review_method": "Wing plate with independent sky, rain and cockpit cutaway",
+      "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {
       "scene": 6,
@@ -91,7 +101,9 @@
       "native_source_dimensions": [
         836,
         470
-      ]
+      ],
+      "active_admin_review_method": "Copilot cutout with moving storm exterior",
+      "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {
       "scene": 7,
@@ -134,7 +146,9 @@
       "dimensions": [
         832,
         468
-      ]
+      ],
+      "active_admin_review_method": "3D runway approach through windshield cutout, exterior camera release",
+      "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {
       "scene": 10,
@@ -150,7 +164,9 @@
       ],
       "review_duration_seconds": 11,
       "review_status": "admin_technical_preview_only",
-      "review_method": "Two fictional photographic exterior angles, camera drift, cutaway to the new Scene 11 aftermath plate; no actual orbit, overrun or impact animation"
+      "review_method": "Two fictional photographic exterior angles, camera drift, cutaway to the new Scene 11 aftermath plate; no actual orbit, overrun or impact animation",
+      "active_admin_review_method": "3D aircraft and camera movement, localized smoke/glow and aftermath dissolve",
+      "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {
       "scene": 11,
@@ -173,15 +189,15 @@
       "start": 111,
       "end": 120,
       "file": "assets/media/shot_12.png",
-      "status": "review_reference_only",
+      "status": "review",
       "dimensions": [
-        832,
-        468
+        1672,
+        941
       ],
-      "source": "Original storyboard PDF embedded reference; framed for review, not native Full HD",
+      "source": "New fictional AI-generated 16:9 emergency-response plate; rear-view responders and vehicles, no visible casualties; review only",
       "native_source_dimensions": [
-        285,
-        266
+        1672,
+        941
       ]
     },
     {
@@ -324,7 +340,7 @@
       "status": "missing"
     }
   ],
-  "review_revision": "Integrated Cinematic Review 01",
+  "review_revision": "Job A — Flight Visual Reconstruction R01",
   "release_ready": false,
   "notes": [
     "All 11 picture slots have review assets; Scene 12 retains a low-resolution PDF reference; Scene 03 is a resampled cloud title plate.",
@@ -334,6 +350,8 @@
     "No paid API dependencies added.",
     "Scene 10 is a non-graphic editorial photo sequence, not the approved 3D overrun/orbit animation; Scene 11 has a new native 1672x941 review plate; Scene 12 still needs a higher-resolution replacement.",
     "Three audio stem slots have optional Admin Technical Preview sketches only; 12 production dialogues, 5 production stems and 4 production clips are still missing. No human distress, music or voice substitute bundled. Offline mastering tool tested with disposable noise fixtures; local neural synthesis untested because models and network download unavailable.",
-    "Offline integrated review export uses 15 visual review slots and three procedural audio stems; subtitles are unrecorded storyboard dialogue, optional. Four production clips and seventeen production audio files still missing; release_ready remains false."
+    "Offline integrated review export uses 15 visual review slots and three procedural audio stems; subtitles are unrecorded storyboard dialogue, optional. Four production clips and seventeen production audio files still missing; release_ready remains false.",
+    "Job A supersedes prior photo/MP4 review methods in Admin Technical Preview for scenes 01, 02, 03, 04, 05, 06, 09, and 10. The old MP4 files remain in the repository as historical review assets, not active reconstructed scene output. A locally bundled 3D mesh, independent camera and window cutouts run on the existing 150s timeline; no network API or additional clock. Scene 12 reference replaced with a new fictional photo. The production media gate is unchanged.",
+    "Boarding-specific visual, FAC preparation cutaway, physically convincing incident motion, photorealistic aircraft/environment refinement and all missing production sound remain open. The animated scenes use stylized geometry and fictional compressed world units, not certified flight/airport data."
   ]
 }
