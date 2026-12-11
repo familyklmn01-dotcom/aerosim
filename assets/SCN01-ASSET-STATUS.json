@@ -16,7 +16,9 @@
       ],
       "review_duration_seconds": 7,
       "review_status": "admin_technical_preview_only",
-      "review_method": "Photo-composite camera drift and lower-cloud parallax"
+      "review_method": "Photo-composite camera drift and lower-cloud parallax",
+      "active_admin_review_method": "Original Job 03 opening MP4",
+      "active_admin_review_renderer": "Native video"
     },
     {
       "scene": 2,
@@ -32,7 +34,9 @@
       ],
       "review_duration_seconds": 7,
       "review_status": "admin_technical_preview_only",
-      "review_method": "Graphic silhouette-to-letter-I transition"
+      "review_method": "Graphic silhouette-to-letter-I transition",
+      "active_admin_review_method": "Original Job 03 opening MP4",
+      "active_admin_review_renderer": "Native video"
     },
     {
       "scene": 3,
@@ -48,7 +52,9 @@
       "native_source_dimensions": [
         520,
         262
-      ]
+      ],
+      "active_admin_review_method": "Existing title PNG",
+      "active_admin_review_renderer": "Native picture"
     },
     {
       "scene": 4,
@@ -64,7 +70,9 @@
       ],
       "review_duration_seconds": 14,
       "review_status": "admin_technical_preview_only",
-      "review_method": "Apron photo, ramp detail crop, airborne photo cutout with independent background movement"
+      "review_method": "Apron photo, ramp detail crop, airborne photo cutout with independent background movement",
+      "active_admin_review_method": "Apron plate, 3D tug/pushback staging, runway roll and climb",
+      "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {
       "scene": 5,
@@ -75,7 +83,9 @@
       "dimensions": [
         832,
         468
-      ]
+      ],
+      "active_admin_review_method": "Wing plate with independent sky, rain and cockpit cutaway",
+      "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {
       "scene": 6,
@@ -91,7 +101,9 @@
       "native_source_dimensions": [
         836,
         470
-      ]
+      ],
+      "active_admin_review_method": "Copilot cutout with moving storm exterior",
+      "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {
       "scene": 7,
@@ -134,7 +146,9 @@
       "dimensions": [
         832,
         468
-      ]
+      ],
+      "active_admin_review_method": "R02: single-runway approach, stable cockpit layer until Scene 10 boundary",
+      "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {
       "scene": 10,
@@ -150,7 +164,9 @@
       ],
       "review_duration_seconds": 11,
       "review_status": "admin_technical_preview_only",
-      "review_method": "Two fictional photographic exterior angles, camera drift, cutaway to the new Scene 11 aftermath plate; no actual orbit, overrun or impact animation"
+      "review_method": "Two fictional photographic exterior angles, camera drift, cutaway to the new Scene 11 aftermath plate; no actual orbit, overrun or impact animation",
+      "active_admin_review_method": "R02: world-fixed camera at cockpit release, aircraft passes, second stationary wide pan, fictional airport context and aftermath dissolve; not a physical collision simulation",
+      "active_admin_review_renderer": "flight-engine.js (WebGL or Canvas 3D)"
     },
     {
       "scene": 11,
@@ -173,15 +189,15 @@
       "start": 111,
       "end": 120,
       "file": "assets/media/shot_12.png",
-      "status": "review_reference_only",
+      "status": "review",
       "dimensions": [
-        832,
-        468
+        1672,
+        941
       ],
-      "source": "Original storyboard PDF embedded reference; framed for review, not native Full HD",
+      "source": "New fictional AI-generated 16:9 emergency-response plate; rear-view responders and vehicles, no visible casualties; review only",
       "native_source_dimensions": [
-        285,
-        266
+        1672,
+        941
       ]
     },
     {
@@ -227,69 +243,121 @@
     {
       "file": "assets/audio/SCN01_03_NARRATOR_ID.wav",
       "max_duration_seconds": 6,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/dialogue/SCN01_03_NARRATOR_ID.wav",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
+      "review_duration_seconds": 5.248
     },
     {
       "file": "assets/audio/SCN01_04_NARRATOR_ID.wav",
       "max_duration_seconds": 14,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/dialogue/SCN01_04_NARRATOR_ID.wav",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
+      "review_duration_seconds": 9.064
     },
     {
       "file": "assets/audio/SCN01_05_ATC_EN.wav",
       "max_duration_seconds": 11,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/dialogue/SCN01_05_ATC_EN.wav",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
+      "review_duration_seconds": 6.804
     },
     {
       "file": "assets/audio/SCN01_06_COPILOT_EN.wav",
       "max_duration_seconds": 12,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/dialogue/SCN01_06_COPILOT_EN.wav",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
+      "review_duration_seconds": 10.047
     },
     {
       "file": "assets/audio/SCN01_07_ATC_EN.wav",
       "max_duration_seconds": 10,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/dialogue/SCN01_07_ATC_EN.wav",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
+      "review_duration_seconds": 5.337
     },
     {
       "file": "assets/audio/SCN01_08_OPS_ID.wav",
       "max_duration_seconds": 12,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/dialogue/SCN01_08_OPS_ID.wav",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
+      "review_duration_seconds": 9.492
     },
     {
       "file": "assets/audio/SCN01_09_COPILOT_EN.wav",
       "max_duration_seconds": 10,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/dialogue/SCN01_09_COPILOT_EN.wav",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
+      "review_duration_seconds": 4.302
     },
     {
       "file": "assets/audio/SCN01_11_NARRATOR_ID.wav",
       "max_duration_seconds": 11,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/dialogue/SCN01_11_NARRATOR_ID.wav",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
+      "review_duration_seconds": 8.933
     },
     {
       "file": "assets/audio/SCN01_12_ATC_EN.wav",
       "max_duration_seconds": 9,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/dialogue/SCN01_12_ATC_EN.wav",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
+      "review_duration_seconds": 5.926
     },
     {
       "file": "assets/audio/SCN01_13_STATION_MGR_ID.wav",
       "max_duration_seconds": 15,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/dialogue/SCN01_13_STATION_MGR_ID.wav",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
+      "review_duration_seconds": 14.456
     },
     {
       "file": "assets/audio/SCN01_14_ECC_ID.wav",
       "max_duration_seconds": 10,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/dialogue/SCN01_14_ECC_ID.wav",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
+      "review_duration_seconds": 9.539
     },
     {
       "file": "assets/audio/SCN01_15_NARRATOR_ID.wav",
       "max_duration_seconds": 5,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/dialogue/SCN01_15_NARRATOR_ID.wav",
+      "review_status": "admin_technical_preview_only",
+      "review_method": "Offline eSpeak dry synthetic draft (stock voice echo disabled; widened channel filters); not neural TTS or human recording",
+      "review_duration_seconds": 2.719
     }
   ],
   "stems": [
     {
       "file": "assets/audio/music-score.mp3",
       "duration_seconds": 150,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/music-score-review.mp3",
+      "review_status": "admin_technical_preview_only",
+      "review_duration_seconds": 150,
+      "review_method": "Original digitally synthesized instrumental composition"
     },
     {
       "file": "assets/audio/ambience.mp3",
@@ -297,7 +365,7 @@
       "status": "missing",
       "review_file": "assets/review/audio/ambience-review.mp3",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Original locally rendered procedural filtered-noise sketch; not actual field recording",
+      "review_method": "Synthetic aircraft/room rumble and engine",
       "review_duration_seconds": 150
     },
     {
@@ -306,7 +374,7 @@
       "status": "missing",
       "review_file": "assets/review/audio/weather-review.mp3",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Original locally rendered procedural filtered-noise sketch; not actual field recording",
+      "review_method": "Continuous synthesized rain and wind",
       "review_duration_seconds": 150
     },
     {
@@ -315,25 +383,24 @@
       "status": "missing",
       "review_file": "assets/review/audio/sound-effects-review.mp3",
       "review_status": "admin_technical_preview_only",
-      "review_method": "Original locally rendered procedural filtered-noise sketch; not actual field recording",
+      "review_method": "Synthesized thunder, radio clicks, impact and emergency siren",
       "review_duration_seconds": 150
     },
     {
       "file": "assets/audio/human-atmosphere.mp3",
       "duration_seconds": 150,
-      "status": "missing"
+      "status": "missing",
+      "review_file": "assets/review/audio/human-atmosphere-review.mp3",
+      "review_status": "admin_technical_preview_only",
+      "review_duration_seconds": 150,
+      "review_method": "Synthetic nonverbal cries and sob approximations; not actual human sounds"
     }
   ],
-  "review_revision": "Integrated Cinematic Review 01",
+  "review_revision": "Job B — Audio Reconstruction R01",
   "release_ready": false,
   "notes": [
-    "All 11 picture slots have review assets; Scene 12 retains a low-resolution PDF reference; Scene 03 is a resampled cloud title plate.",
-    "Four approved production MP4s and seventeen audio files remain missing. Scenes 01, 02, 04 and 10 have Admin Technical Preview alternatives; these do not count toward production readiness.",
-    "Scene 04 review: fictional Bali-inspired apron, ground-handling detail crop and airborne composite. No actual boarding, pushback or runway rotation footage; airframe model remains unchanged.",
-    "All dialogue, timings and production filenames unchanged.",
-    "No paid API dependencies added.",
-    "Scene 10 is a non-graphic editorial photo sequence, not the approved 3D overrun/orbit animation; Scene 11 has a new native 1672x941 review plate; Scene 12 still needs a higher-resolution replacement.",
-    "Three audio stem slots have optional Admin Technical Preview sketches only; 12 production dialogues, 5 production stems and 4 production clips are still missing. No human distress, music or voice substitute bundled. Offline mastering tool tested with disposable noise fixtures; local neural synthesis untested because models and network download unavailable.",
-    "Offline integrated review export uses 15 visual review slots and three procedural audio stems; subtitles are unrecorded storyboard dialogue, optional. Four production clips and seventeen production audio files still missing; release_ready remains false."
+    "Opening scenes 01–02 restored to exact original Job 03 clips; scene 03 uses existing title PNG. Flight reconstruction active only for 04,05,06,09,10; R02 fullscreen untouched.",
+    "All 15 visual slots, 5 review stems and 12 draft dialogues available to Admin Technical Preview. All audio is original local synthesis; no human recordings or neural voice. Do not promote review assets as production.",
+    "Four production video files and 17 production audio files still missing. All source cue timings and production filenames unchanged. No paid API."
   ]
 }

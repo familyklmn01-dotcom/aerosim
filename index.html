@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AERO-SIM | Aviation Crisis Simulation Portal</title>
+  <title>AERO-SIM | Aviation Simulation Platform</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="portal-body">
@@ -11,48 +14,51 @@
 
   <main class="login-wrapper">
     <header class="brand-header">
-      <div class="brand-badge">EMERGENCY RESPONSE &amp; ERP MEDIA SYSTEM</div>
+      <div class="brand-badge">AVIATION SIMULATION PLATFORM</div>
       <h1>AERO-SIM <span>PORTAL</span></h1>
-      <p>Pusat Simulasi Skenario Darurat &amp; Penanganan Krisis Penerbangan</p>
+      <p>An aviation simulation platform for operational training and exercises.</p>
     </header>
 
     <div class="role-grid">
       <section class="role-card guest-card">
         <div class="role-tag">PUBLIC / OBSERVER</div>
-        <h2>Akses Guest</h2>
+        <h2>Guest Access</h2>
         <p class="role-desc">
-          Masuk langsung ke katalog skenario untuk melihat cuplikan pratinjau (<em>teaser</em>) simulasi dengan watermark.
+          Browse scenarios and watch a watermarked simulation preview.
         </p>
         <ul class="feature-list">
-          <li>&#10003; Akses cepat tanpa kata sandi</li>
-          <li>&#10003; Pratinjau cuplikan singkat video</li>
-          <li>&#10005; Pengaturan jadwal &amp; pemutaran penuh terkunci</li>
+          <li>&#10003; Access without a password</li>
+          <li>&#10003; Short simulation preview</li>
+          <li>&#10005; Scheduling and full playback restricted</li>
         </ul>
         <button id="btnGuestLogin" class="btn btn-secondary">
-          Masuk sebagai Guest &rarr;
+          Continue as Guest &rarr;
         </button>
       </section>
 
       <section class="role-card admin-card">
-        <div class="role-tag admin-tag">COMMAND &amp; CONTROL</div>
-        <h2>Akses Admin</h2>
+        <div class="role-tag admin-tag">REGISTERED ACCESS</div>
+        <h2>Sign In</h2>
         <p class="role-desc">
-          Login khusus koordinator latihan untuk mengatur jadwal tayang otomatis dan pemutaran skenario penuh tanpa watermark.
+          Sign in with your Google account or registered email to access your assigned workspace.
         </p>
 
+        <button id="btnGoogleLogin" class="btn google-signin" type="button" disabled><span class="google-mark" aria-hidden="true">G</span> Continue with Google</button>
+        <div class="login-separator">or use email</div>
         <form id="adminLoginForm" class="admin-form">
           <div class="form-group">
-            <label for="adminEmail">Email Admin</label>
-            <input type="email" id="adminEmail" placeholder="admin@aerosim.id" required />
+            <label for="adminEmail">Email Address</label>
+            <input type="email" id="adminEmail" autocomplete="username" placeholder="name@example.com" required />
           </div>
           <div class="form-group">
-            <label for="adminPassword">Kata Sandi</label>
-            <input type="password" id="adminPassword" placeholder="••••••••" required />
+            <label for="adminPassword">Password</label>
+            <input type="password" id="adminPassword" autocomplete="current-password" placeholder="••••••••" required />
           </div>
           <div id="loginError" class="error-banner hidden"></div>
-          <button type="submit" id="btnAdminLogin" class="btn btn-primary">
-            Login Command Center
+          <button type="submit" id="btnAdminLogin" class="btn btn-primary" disabled>
+            Sign In
           </button>
+          <button type="button" id="btnResetPassword" class="btn btn-outline-sm" disabled>Forgot Password?</button>
         </form>
         <p class="hint-text" id="authModeHint"></p>
       </section>
@@ -61,6 +67,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/auth.js"></script>
 </body>

@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function own(uid) { return signedIn() && request.auth.uid == uid; }
+    function myProfile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function admin() { return signedIn() && myProfile().role == 'admin' && myProfile().active == true; }
+    function member() { return signedIn() && myProfile().role in ['admin', 'user'] && myProfile().active == true; }
+    match /users/{uid} {
+      allow get: if own(uid) || admin();
+      allow list: if admin() && request.query.limit <= 50;
+      // A verified identity may enroll itself as an ordinary user only.
+      allow create: if own(uid) && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasAll(['email','displayName','role','active','createdAt'])
+        && request.resource.data.keys().hasOnly(['email','displayName','role','active','createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.displayName is string && request.resource.data.displayName.size() <= 120
+        && request.resource.data.role == 'user' && request.resource.data.active == true
+        && request.resource.data.createdAt == request.time;
+      // Admins can suspend/reactivate ordinary users. Admin roles remain owner-managed in Console.
+      allow update: if admin() && !own(uid) && resource.data.role == 'user'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
+        && request.resource.data.active is bool;
+      allow delete: if false;
+    }
+    match /voicePreferences/{uid} {
+      function validVoice(v) { return v is string && v.size() <= 500; }
+      allow get: if own(uid) && member();
+      allow create, update: if own(uid) && member()
+        && request.resource.data.keys().hasAll(['mode','narrator','atc','copilot','station_ops','station_mgr','ecc','updatedAt'])
+        && request.resource.data.keys().hasOnly(['mode','narrator','atc','copilot','station_ops','station_mgr','ecc','updatedAt'])
+        && request.resource.data.mode in ['auto','browser','recorded']
+        && validVoice(request.resource.data.narrator) && validVoice(request.resource.data.atc)
+        && validVoice(request.resource.data.copilot) && validVoice(request.resource.data.station_ops)
+        && validVoice(request.resource.data.station_mgr) && validVoice(request.resource.data.ecc)
+        && request.resource.data.updatedAt == request.time;
+      allow list, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

@@ -1,7 +1,9 @@
-# SCN-01 Audio Production — Job 06
+# SCN-01 Audio Production — Job B R02
 
-## Review audio
-Three file-backed, original procedural noise sketches (not field recordings): `assets/review/audio/ambience-review.mp3`, `weather-review.mp3`, `sound-effects-review.mp3`. 150 s each; 48 kHz stereo MP3. They are available only via Admin Technical Preview when their production counterpart is absent. They contain no dialogue, music, recorded siren or human distress. They are not production quality claims. The review mixer uses the existing track gains and timeline.
+## Current review audio
+R02: all 12 draft voices regenerated with eSpeak stock echo disabled and more intelligible channel filters. All five approved R01 source stems remain byte-identical. Use `python tools/render-job-b-review.py --voice-only` to regenerate voice drafts and optional reference mix without replacing source stems.
+
+Five independently mixed 150-second MP3 stems and twelve offline eSpeak draft WAVs are now available in Admin Technical Preview. See `assets/review/audio/JOB-B-REVIEW.md` for current cues, provenance, limitations and deployment. This replaces Job 06's three-stem-only review. Production media remains missing. No approved neural voice or human recordings are bundled.
 
 ## Offline mastering workflow (no paid API)
 1. Install Python 3.10+ and FFmpeg (including FFprobe), with both FFmpeg executables on PATH. No Python packages needed for mastering. The optional original sketch generator requires NumPy and SciPy. The website does not require either script.

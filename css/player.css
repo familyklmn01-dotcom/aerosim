@@ -56,10 +56,41 @@
 .missing-media span { font-size: 11px; letter-spacing: 3px; color: #eabf79; }
 .missing-media strong { font-size: clamp(15px, 3cqw, 36px); font-weight: 500; }
 .missing-media small { font-size: clamp(9px, 1.4cqw, 16px); overflow-wrap: anywhere; }
-.cinema-wrapper:fullscreen { display: flex; flex-direction: column; width: 100%; height: 100%; border: 0; border-radius: 0; background: #000; }
-.cinema-wrapper:fullscreen .cinema-stage { flex: 1 1 0; min-height: 0; display: grid; place-items: center; aspect-ratio: auto; container-type: size; }
-.cinema-wrapper:fullscreen .film-frame { position: relative; inset: auto; width: min(100cqw, 177.7778cqh); aspect-ratio: 16/9; }
-.cinema-wrapper:fullscreen .player-footer-bar { flex: 0 0 auto; }
+/* Cinema fullscreen: the film owns the full viewport. Controls overlay, never reserve film height. */
+.cinema-wrapper:fullscreen {
+  position: fixed; inset: 0; display: block; width: 100%; height: 100%;
+  max-width: none; max-height: none; border: 0; border-radius: 0; box-shadow: none;
+  background: #000; overflow: hidden;
+  --fullscreen-footer-height: 138px;
+}
+.cinema-wrapper:fullscreen .cinema-stage { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+.cinema-wrapper:fullscreen .film-frame { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+.cinema-wrapper:fullscreen .film-media,
+.cinema-wrapper:fullscreen .film-foreground,
+.cinema-wrapper:fullscreen .fx-layer { object-fit: cover; }
+.cinema-wrapper:fullscreen .player-footer-bar {
+  position: absolute; inset: auto 0 0; z-index: 30; width: 100%;
+  background: linear-gradient(transparent, rgba(0,0,0,.84) 32%, rgba(0,0,0,.92));
+  padding: 1.35rem 1.2rem .8rem; opacity: 1; transform: translateY(0);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.cinema-wrapper:fullscreen .preview-media-status { display: none; }
+.cinema-wrapper:fullscreen .film-disclaimer { bottom: calc(var(--fullscreen-footer-height) + 1.5%); transition: bottom .2s ease; }
+.cinema-wrapper:fullscreen .film-caption { bottom: calc(var(--fullscreen-footer-height) + 8%); transition: bottom .2s ease; }
+.cinema-wrapper:fullscreen.fullscreen-controls-hidden .player-footer-bar { opacity: 0; transform: translateY(100%); pointer-events: none; }
+.cinema-wrapper:fullscreen.fullscreen-controls-hidden .film-disclaimer { bottom: 2.2%; }
+.cinema-wrapper:fullscreen.fullscreen-controls-hidden .film-caption { bottom: 10%; }
+.cinema-wrapper:fullscreen.fullscreen-controls-hidden { cursor: none; }
+@media (orientation: portrait) {
+  .cinema-wrapper:fullscreen .film-media,
+  .cinema-wrapper:fullscreen .film-foreground,
+  .cinema-wrapper:fullscreen .fx-layer { object-fit: contain; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinema-wrapper:fullscreen .player-footer-bar,
+  .cinema-wrapper:fullscreen .film-disclaimer,
+  .cinema-wrapper:fullscreen .film-caption { transition: none; }
+}
 .playback-info { display:flex; justify-content:space-between; gap:12px; font-size: .78rem; color: var(--text-muted); margin-bottom: .5rem; }
 #assetStatus { max-height: 5rem; overflow: auto; font-size: .78rem; }
 .standby-overlay, .guest-end-overlay {
@@ -382,3 +413,27 @@
 
 /* Technical preview media diagnostics, outside the film frame. */
 .preview-media-status { font-size: .75rem; color: var(--text-muted); margin: 0 0 .5rem; overflow-wrap: anywhere; }
+
+/* Review dialogue options live outside the cinema frame. */
+.voice-settings { display:grid; gap:.45rem; }
+.voice-settings h4 { font-size:.82rem; color:var(--text-muted); margin:0 0 .2rem; }
+.voice-settings label { font-size:.76rem; color:var(--text-muted); }
+.voice-settings select { width:100%; min-width:0; padding:.5rem; font:inherit; font-size:.8rem; color:#dce7f0; background:#0b1120; border:1px solid var(--border-subtle); border-radius:6px; }
+#roleVoices { display:grid; gap:.35rem; }
+#roleVoices select { margin-bottom:.3rem; }
+#voiceStatus { font-size:.72rem; line-height:1.45; color:var(--text-muted); overflow-wrap:anywhere; }
+
+/* Reusable scheduled-start ident: separate from every scenario's film clock. */
+.scheduled-countdown {
+  position: absolute; inset: 0; z-index: 28; display: grid;
+  align-content: center; justify-items: center; gap: clamp(8px, 2vw, 24px);
+  overflow: hidden; color: #f2f5fa; background: radial-gradient(ellipse at 50% 38%, #172941 0%, #0b1422 48%, #05080e 100%);
+  font-variant-numeric: tabular-nums; text-align: center;
+}
+.scheduled-countdown.hidden { display: none; }
+.scheduled-countdown-label { font-size: clamp(13px, 2vw, 29px); font-weight: 650; letter-spacing: .24em; }
+.scheduled-countdown-number { font-size: clamp(60px, 19vw, 220px); font-weight: 300; line-height: .95; letter-spacing: -.055em; }
+.scheduled-countdown-caption { font-size: clamp(12px, 1.5vw, 20px); color: #a9b9cc; letter-spacing: .12em; }
+.scheduled-countdown-cancel { position: absolute; bottom: 5%; border: 1px solid #526174; background: transparent; color: #d4dfeb; padding: .5rem .9rem; border-radius: 5px; cursor: pointer; font: inherit; font-size: .82rem; }
+.scheduled-countdown-cancel:hover, .scheduled-countdown-cancel:focus-visible { background: #253549; }
+.cinema-wrapper:fullscreen.scheduled-countdown-active .player-footer-bar { visibility: hidden; pointer-events: none; }

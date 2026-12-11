@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Katalog Skenario | AERO-SIM Portal</title>
+  <title>AERO-SIM | Scenario Library</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="dashboard-body">
@@ -11,27 +14,40 @@
     <div class="nav-left">
       <span class="nav-logo">AERO-SIM</span>
       <span class="nav-divider">|</span>
-      <span class="nav-subtitle">Scenario Library</span>
+      <span class="nav-subtitle" id="workspaceLabel">Scenario Library</span>
     </div>
     <div class="nav-right">
       <span id="userRoleBadge" class="role-pill">GUEST</span>
       <span id="userEmailDisplay" class="user-email">Observer Mode</span>
-      <button id="btnLogout" class="btn btn-outline-sm">Keluar</button>
+      <button id="btnAccountReset" class="btn btn-outline-sm hidden" type="button">Reset Password</button>
+      <button id="btnLogout" class="btn btn-outline-sm">Sign Out</button>
     </div>
   </nav>
 
   <main class="container">
+    <p id="accountStatus" class="hidden" role="status"></p>
     <header class="page-header">
       <div>
-        <h2>Daftar Video Simulasi Krisis</h2>
-        <p id="roleInstructionText">Memuat hak akses pengguna...</p>
+        <h2>Simulation Scenarios</h2>
+        <p id="roleInstructionText">Checking access…</p>
       </div>
       <div class="system-clock-box">
-        <span class="clock-label">WAKTU SISTEM (LOKAL)</span>
+        <span class="clock-label">LOCAL SYSTEM TIME</span>
         <span id="liveSystemClock" class="clock-value">--:--:--</span>
       </div>
     </header>
 
+    <section id="workspaceOverview" class="workspace-overview hidden" aria-label="Workspace overview">
+      <div class="workspace-stat"><span>Available simulations</span><strong>1</strong><small>SCN-01 · Published for training</small></div>
+      <div class="workspace-stat"><span>Playback access</span><strong>Full</strong><small>Scheduling and voice preferences</small></div>
+      <div class="workspace-stat hidden" id="adminManagementCard"><span>Administration</span><strong>User access</strong><button id="btnManageUsers" class="btn btn-outline-sm" type="button">Manage Users</button></div>
+    </section>
+    <section id="userManagement" class="user-management hidden" aria-label="User management">
+      <div class="management-header"><div><h3>User Management</h3><p>Manage registered user access. Administrator roles are assigned in Firebase Console.</p></div><button id="btnCloseUsers" class="btn btn-outline-sm" type="button">Back to Library</button></div>
+      <p id="userManagementStatus" role="status"></p>
+      <div class="management-table-wrap"><table class="management-table"><thead><tr><th>Account</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="userRows"></tbody></table></div>
+      <div class="management-actions"><button id="btnRefreshUsers" class="btn btn-outline-sm" type="button">Refresh</button><button id="btnPreviousUsers" class="btn btn-outline-sm" type="button" disabled>Previous</button><span id="userPageLabel">Page 1</span><button id="btnNextUsers" class="btn btn-outline-sm" type="button" disabled>Next</button></div>
+    </section>
     <section class="scenario-grid" id="scenarioGrid">
       <article class="scenario-card featured">
         <div class="card-thumbnail">
@@ -42,16 +58,16 @@
         </div>
         <div class="card-content">
           <div class="card-meta">
-            <span>SEVERE WEATHER &bull; RUNWAY UNDERSHOOT</span>
-            <span>ERP &amp; FAC ACTIVATION</span>
+            <span>SEVERE WEATHER &bull; RUNWAY OVERRUN</span>
+            <span>ERP ACTIVE &bull; FAC ACTIVATION</span>
           </div>
-          <h3>Krisis Pendaratan Cuaca Buruk &amp; Aktivasi Family Assistance Center</h3>
+          <h3>Adverse Weather Landing Incident &amp; Family Assistance Center Activation</h3>
           <p>
-            Simulasi lengkap mulai dari persiapan penerbangan, kondisi kritis komunikasi Kokpit–ATC saat cuaca ekstrem, insiden sebelum landasan pacu mengenai area warga, hingga laporan Station Manager ke Kantor Pusat dan pengaktifan FAC oleh ECC.
+            Follow flight EX 2026 from departure through an adverse-weather emergency, runway overrun, community impact, OCC coordination and FAC activation. The ERP is already active.
           </p>
           <div class="card-actions">
             <button id="btnLaunchScn01" class="btn btn-primary">
-              Buka Skenario Simulasi &rarr;
+              Open Simulation &rarr;
             </button>
           </div>
         </div>
@@ -67,12 +83,12 @@
             <span>IN-FLIGHT EMERGENCY</span>
             <span>DIVERSION &amp; MEDICAL</span>
           </div>
-          <h3>Skenario #02: Pendaratan Darurat &amp; Evakuasi Medis Penumpang</h3>
+          <h3>Scenario 02: Emergency Landing &amp; Medical Evacuation</h3>
           <p>
-            Modul video simulasi koordinasi awak kabin, ATC, dan tim medis bandara alternatif. Dalam tahap pengembangan produksi.
+            Cabin crew, ATC and medical response coordination at an alternate airport.
           </p>
           <div class="card-actions">
-            <button class="btn btn-disabled" disabled>Segera Hadir</button>
+            <button class="btn btn-disabled" disabled>Coming Soon</button>
           </div>
         </div>
       </article>
@@ -87,12 +103,12 @@
             <span>SECURITY &amp; CRISIS COMMS</span>
             <span>MEDIA &amp; STAKEHOLDER</span>
           </div>
-          <h3>Skenario #03: Manajemen Krisis Komunikasi &amp; Konferensi Pers</h3>
+          <h3>Scenario 03: Crisis Communications &amp; Press Conference</h3>
           <p>
-            Simulasi respons cepat humas maskapai dan koordinasi lintas otoritas pasca-insiden. Dalam tahap pengembangan produksi.
+            Airline communications and inter-agency coordination after an incident.
           </p>
           <div class="card-actions">
-            <button class="btn btn-disabled" disabled>Segera Hadir</button>
+            <button class="btn btn-disabled" disabled>Coming Soon</button>
           </div>
         </div>
       </article>
@@ -101,6 +117,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/dashboard.js"></script>
