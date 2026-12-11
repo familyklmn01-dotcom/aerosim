@@ -110,7 +110,7 @@
 
     <aside id="adminControlPanel" class="admin-panel hidden">
       <div class="panel-header">
-        <span class="role-tag admin-tag">ADMIN SCHEDULER</span>
+        <span class="role-tag admin-tag">PLAYBACK SCHEDULER</span>
         <h3>Playback Schedule</h3>
         <p>Set the automatic start time for EX 2026.</p>
       </div>
@@ -154,6 +154,8 @@
         <label for="voiceMode">Dialogue source</label>
         <select id="voiceMode"><option value="auto">Automatic — recorded, then browser</option><option value="browser">Browser voices</option><option value="recorded">Recorded files only</option></select>
         <div id="roleVoices"></div>
+        <button id="btnSaveVoicePreferences" class="btn btn-outline-sm hidden" type="button">Save Voice Preferences</button>
+        <p id="voicePreferenceStatus" role="status"></p>
         <p id="voiceStatus" role="status">English browser voices depend on this device. Test speech before the exercise.</p>
       </section>
       <hr class="panel-divider" />

@@ -11,7 +11,7 @@
     <div class="nav-left">
       <span class="nav-logo">AERO-SIM</span>
       <span class="nav-divider">|</span>
-      <span class="nav-subtitle">Scenario Library</span>
+      <span class="nav-subtitle" id="workspaceLabel">Scenario Library</span>
     </div>
     <div class="nav-right">
       <span id="userRoleBadge" class="role-pill">GUEST</span>
@@ -34,6 +34,17 @@
       </div>
     </header>
 
+    <section id="workspaceOverview" class="workspace-overview hidden" aria-label="Workspace overview">
+      <div class="workspace-stat"><span>Available simulations</span><strong>1</strong><small>SCN-01 · Published for training</small></div>
+      <div class="workspace-stat"><span>Playback access</span><strong>Full</strong><small>Scheduling and voice preferences</small></div>
+      <div class="workspace-stat hidden" id="adminManagementCard"><span>Administration</span><strong>User access</strong><button id="btnManageUsers" class="btn btn-outline-sm" type="button">Manage Users</button></div>
+    </section>
+    <section id="userManagement" class="user-management hidden" aria-label="User management">
+      <div class="management-header"><div><h3>User Management</h3><p>Manage registered user access. Administrator roles are assigned in Firebase Console.</p></div><button id="btnCloseUsers" class="btn btn-outline-sm" type="button">Back to Library</button></div>
+      <p id="userManagementStatus" role="status"></p>
+      <div class="management-table-wrap"><table class="management-table"><thead><tr><th>Account</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="userRows"></tbody></table></div>
+      <div class="management-actions"><button id="btnRefreshUsers" class="btn btn-outline-sm" type="button">Refresh</button><button id="btnPreviousUsers" class="btn btn-outline-sm" type="button" disabled>Previous</button><span id="userPageLabel">Page 1</span><button id="btnNextUsers" class="btn btn-outline-sm" type="button" disabled>Next</button></div>
+    </section>
     <section class="scenario-grid" id="scenarioGrid">
       <article class="scenario-card featured">
         <div class="card-thumbnail">

@@ -455,3 +455,27 @@ body {
   margin-bottom: 1.5rem;
   flex: 1;
 }
+
+/* R09/R10 account and workspace surfaces. */
+.google-signin { display:flex; align-items:center; justify-content:center; gap:.65rem; background:#fff; color:#202124; border:1px solid #d1d5db; margin:1rem 0 .75rem; }
+.google-signin:hover { background:#eef3f8; }
+.google-signin:disabled { opacity:.5; cursor:not-allowed; }
+.google-mark { font-size:1.15rem; font-weight:700; color:#4285f4; }
+.login-separator { display:flex; align-items:center; gap:.75rem; color:var(--text-muted); font-size:.78rem; margin:.25rem 0 1rem; }
+.login-separator::before,.login-separator::after { content:''; flex:1; height:1px; background:var(--border-subtle); }
+.workspace-overview { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin-bottom:1.5rem; }
+.workspace-stat { display:flex; flex-direction:column; align-items:flex-start; gap:.6rem; padding:1.1rem 1.2rem; border:1px solid var(--border-subtle); border-radius:12px; background:var(--bg-panel); }
+.workspace-stat span,.workspace-stat small,.management-header p,#userManagementStatus,#voicePreferenceStatus { color:var(--text-muted); font-size:.85rem; }
+.workspace-stat strong { font-size:1.35rem; font-weight:600; }
+.user-management { background:var(--bg-panel); border:1px solid var(--border-subtle); border-radius:12px; padding:1.2rem; margin-bottom:1.5rem; }
+.management-header,.management-actions { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.management-header p { margin-top:.45rem; }
+#userManagementStatus { margin:1rem 0; }
+.management-table-wrap { overflow-x:auto; }
+.management-table { width:100%; border-collapse:collapse; text-align:left; font-size:.9rem; }
+.management-table th,.management-table td { padding:.9rem .65rem; border-bottom:1px solid var(--border-subtle); }
+.management-table th { color:var(--text-muted); font-weight:600; }
+.management-table td small { display:block; margin-top:.25rem; color:var(--text-muted); }
+.management-actions { margin-top:1rem; justify-content:flex-end; }
+#btnSaveVoicePreferences { margin-top:.75rem; }
+#voicePreferenceStatus { margin-top:.5rem; }
