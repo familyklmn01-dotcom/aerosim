@@ -422,3 +422,18 @@
 #roleVoices { display:grid; gap:.35rem; }
 #roleVoices select { margin-bottom:.3rem; }
 #voiceStatus { font-size:.72rem; line-height:1.45; color:var(--text-muted); overflow-wrap:anywhere; }
+
+/* Reusable scheduled-start ident: separate from every scenario's film clock. */
+.scheduled-countdown {
+  position: absolute; inset: 0; z-index: 28; display: grid;
+  align-content: center; justify-items: center; gap: clamp(8px, 2vw, 24px);
+  overflow: hidden; color: #f2f5fa; background: radial-gradient(ellipse at 50% 38%, #172941 0%, #0b1422 48%, #05080e 100%);
+  font-variant-numeric: tabular-nums; text-align: center;
+}
+.scheduled-countdown.hidden { display: none; }
+.scheduled-countdown-label { font-size: clamp(13px, 2vw, 29px); font-weight: 650; letter-spacing: .24em; }
+.scheduled-countdown-number { font-size: clamp(60px, 19vw, 220px); font-weight: 300; line-height: .95; letter-spacing: -.055em; }
+.scheduled-countdown-caption { font-size: clamp(12px, 1.5vw, 20px); color: #a9b9cc; letter-spacing: .12em; }
+.scheduled-countdown-cancel { position: absolute; bottom: 5%; border: 1px solid #526174; background: transparent; color: #d4dfeb; padding: .5rem .9rem; border-radius: 5px; cursor: pointer; font: inherit; font-size: .82rem; }
+.scheduled-countdown-cancel:hover, .scheduled-countdown-cancel:focus-visible { background: #253549; }
+.cinema-wrapper:fullscreen.scheduled-countdown-active .player-footer-bar { visibility: hidden; pointer-events: none; }

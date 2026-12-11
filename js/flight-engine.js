@@ -49,7 +49,7 @@
     }
     return {pos,cam,target,pitch,yaw,roll,gear,terrain,airport,storm,phase,cockpit,exteriorBlend,fov,tug,arrival,cameraHold,view};
   }
-  const paths={warm:pth+'cloud-warm.png',storm:pth+'cloud-storm.png',wing:pth+'window-05.png',copilot:pth+'window-06.png',cockpit:pth+'window-09.png',apron:'assets/review/plates/departure-apron.jpg',aftermath:'assets/media/shot_11.png'};
+  const paths={warm:pth+'cloud-warm.png',storm:pth+'cloud-storm.png',wing:pth+'window-05.png',copilot:'assets/media/shot_06.png',cockpit:pth+'window-09.png',apron:'assets/review/plates/departure-apron.jpg',aftermath:'assets/media/shot_11.png'};
   function loadImage(src){return new Promise((resolve,reject)=>{const im=new Image();const timer=setTimeout(()=>reject(Error(`Image timed out: ${src}`)),12000);im.onload=()=>{clearTimeout(timer);resolve(im);};im.onerror=()=>{clearTimeout(timer);reject(Error(`Image failed: ${src}`));};im.src=src;});}
   function data64(s){return new Float32Array(Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer);}
   function surface(){
@@ -167,7 +167,15 @@
     paint(ctx,sid,local,sec,force=false){if(!this.ready)return false;if(!force&&this.lastScene===sid&&sec>=this.lastSec&&sec-this.lastSec<1/24)return true;this.lastScene=sid;this.lastSec=sec;const w=ctx.canvas.width,h=ctx.canvas.height,s=sample(sid,local);ctx.save();ctx.clearRect(0,0,w,h);this.sky(ctx,w,h,s,sec);
       if(sid===3){const q=S(local/.9)*(1-S((local-5.1)/.9));ctx.fillStyle='rgba(5,12,24,.23)';ctx.fillRect(0,0,w,h);ctx.save();ctx.globalAlpha=q;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='600 48px Arial';ctx.fillText('FAMILY ASSISTANCE CENTER',w/2,h*.46);ctx.font='400 42px Arial';ctx.fillText('SIMULATION',w/2,h*.54);ctx.font='400 24px Arial';ctx.fillText('EX 2026  |  DPS – CGK',w/2,h*.64);ctx.restore();ctx.globalAlpha=S((local-5.0)/1);ctx.drawImage(this.images.apron,0,0,w,h);ctx.globalAlpha=1;ctx.restore();return true;}
       if(sid===4&&local<2.6){ctx.drawImage(this.images.apron,0,0,w,h);}
-      else if(sid===5||sid===6){this.rain(ctx,w,h,sec,240,.92);this.lightning(ctx,w,h,sec,local);const plate=sid===6||local>8.4?this.images.copilot:this.images.wing;ctx.drawImage(plate,0,0,w,h);if(sid===6)glow(ctx,w*.73,h*.19,h*.36,'170,197,242',.055*Math.max(0,1-Math.abs(local-5.8)/.4));}
+      else if(sid===5||sid===6){
+        if(sid===6||local>8.4){
+          // Preserve original natural edges, skin, headset and window glass. Never cut a hole through the portrait.
+          ctx.drawImage(this.images.copilot,0,0,w,h);
+          ctx.save();ctx.beginPath();
+          for(const [i,p] of [[0,[.625,.18]],[1,[.985,.163]],[2,[.985,.536]],[3,[.80,.54]],[4,[.718,.574]]]){if(i===0)ctx.moveTo(p[0]*w,p[1]*h);else ctx.lineTo(p[0]*w,p[1]*h);}
+          ctx.closePath();ctx.clip();this.rain(ctx,w,h,sec,135,.53);this.lightning(ctx,w,h,sec,local);ctx.restore();
+        }else{this.rain(ctx,w,h,sec,240,.92);this.lightning(ctx,w,h,sec,local);ctx.drawImage(this.images.wing,0,0,w,h);}
+      }
       else {this.mesh.begin(s,w,h);if(s.terrain)this.mesh.draw(s.arrival?this.mesh.arrivalGround:this.mesh.ground,[0,0,0],this.mesh.identity,true);
         if(s.arrival){
           // Ground lights belong BEHIND the opaque aircraft. Never paint them over its skin.
@@ -178,7 +186,8 @@
         if((sid===9||(sid===10&&s.view==='stationary-release'))&&s.exteriorBlend<1){ctx.globalAlpha=1-s.exteriorBlend;ctx.drawImage(this.images.cockpit,0,0,w,h);ctx.globalAlpha=1;}
         if(sid===10&&s.view==='stationary-release'&&local<.72){const shadow=S(local/.28)*(1-S((local-.40)/.32));ctx.fillStyle=`rgba(7,12,21,${shadow})`;ctx.fillRect(0,0,w,h);}
         if(sid===10&&local>8.7){const origin=this.mesh.project(add(s.pos,[0,0,-1]));if(origin){const q=S((local-8.7)/1.1);glow(ctx,origin[0],origin[1],w*.14,'241,126,53',.42*q);for(let i=0;i<22;i++){const a=(random(i+41)+local*.26)%1;const x=origin[0]+(random(i+3)-.5)*w*.12-a*w*.07,y=origin[1]-a*h*.24;glow(ctx,x,y,h*(.035+.07*a),'34,39,48',q*.32*(1-a));}}}
-        if(sid===10&&local>=8.82&&local<9.12){const q=1-S((local-8.82)/.30);ctx.fillStyle=`rgba(241,160,101,${q*.20})`;ctx.fillRect(0,0,w,h);}
+        // One synchronized exposure bloom, not a repeated strobe. Impact cue: 97.82s.
+        if(sid===10&&local>=8.82&&local<9.34){const a=local-8.82,q=a<.065?S(a/.065):1-S((a-.065)/.455);ctx.fillStyle=`rgba(255,231,199,${q*.64})`;ctx.fillRect(0,0,w,h);}
         // Dip through rain/darkness and CUT, rather than crossfade two airframes.
         // The aircraft is never made semi-transparent to transition between shots.
         if(sid===10&&local>9.35){const q=S((local-9.35)/.55);if(local<9.9){ctx.fillStyle=`rgba(7,13,24,${q})`;ctx.fillRect(0,0,w,h);}else{ctx.drawImage(this.images.aftermath,0,0,w,h);ctx.fillStyle=`rgba(7,13,24,${1-S((local-9.9)/1.1)})`;ctx.fillRect(0,0,w,h);}}

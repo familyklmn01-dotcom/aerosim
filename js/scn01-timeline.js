@@ -173,7 +173,8 @@
   const shots = cues.map((cue,i) => {
     const key = `shot_${String(i+1).padStart(2,"0")}`;
     return { ...cue, id: i+1, start: cue.time, end: cues[i+1]?.time ?? 150,
-      media: `assets/media/${key}.${modes[i] === "video" ? "mp4" : "png"}`,
+      media: i<2 ? "assets/media/aerosim-opening.mp4" : `assets/media/${key}.${modes[i] === "video" ? "mp4" : "png"}`,
+      mediaOffset: i===1 ? 7 : 0,
       type: modes[i], effect: effects[i],
       reviewMedia: i===0 ? "assets/review/shot_01_opening_review.mp4" : i===1 ? "assets/review/shot_02_ident_review.mp4" : i===3 ? "assets/review/shot_04_departure_review.mp4" : i===9 ? "assets/review/shot_10_incident_review.mp4" : null,
       foreground: [5,6,9,13].includes(i+1) ? `assets/media/${key}_foreground.png` : null,

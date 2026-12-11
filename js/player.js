@@ -158,8 +158,15 @@
     elapsed = clamp((performance.now()-origin)/1000,0,limit);
     halt(); state = "paused"; updateControls(); text("currentShot", message);
   }
+  // Shared pre-roll, independent of scenario duration and media offsets.
+  function showScheduledCountdown(seconds) {
+    const showing=seconds!==null;
+    hide("scheduledCountdown",!showing);
+    wrapper.classList.toggle("scheduled-countdown-active",showing);
+    if(showing) text("scheduledCountdownNumber",String(seconds).padStart(2,"0"));
+  }
   function clearSchedule(label="Manual Playback") {
-    schedule = null; hide("countdownDisplay"); hide("btnCancelSchedule"); text("scheduleStatusText", label);
+    schedule = null; showScheduledCountdown(null); hide("countdownDisplay"); hide("btnCancelSchedule"); text("scheduleStatusText", label);
   }
   function reset() {
     halt(); scrubbing = false; resumeAfterScrub = false; clearSchedule(); state = "standby"; elapsed = 0; technical = false; active = null; if(checked) { mixer.setReviewMode(false); setStartEnabled(ready); }
@@ -173,7 +180,11 @@
     text("missingTitle",s.shot); text("missingPath",`${mediaFor(s)} — ${probeFailures.get(mediaFor(s)) || "Media unavailable or could not be decoded."}`); hide("missingMedia",false);
   }
   function setScene(s) {
-    active = s; videoEpoch++; videoPending = false; video.pause();
+    // The common opening spans two editorial cues but uses one continuous media element.
+    const continuous = active && active.type==="video" && s.type==="video" && !flightScene(active) && !flightScene(s) && mediaFor(active)===mediaFor(s) && video.getAttribute("src")===mediaFor(s);
+    active = s;
+    if(continuous){updateControls();return true;}
+    videoEpoch++; videoPending = false; video.pause();
     video.removeAttribute("src"); video.load(); image.removeAttribute("src"); fg.removeAttribute("src");
     for (const id of ["sceneImageLayer","sceneVideoLayer","foregroundLayer","missingMedia"]) hide(id);
     if (flightScene(s)) {
@@ -197,6 +208,7 @@
   });
   function syncVideo(s, offset, force) {
     if (flightScene(s) || s.type !== "video" || !available.has(mediaFor(s)) || !video.getAttribute("src")) return;
+    if(mediaFor(s)===s.media)offset+=s.mediaOffset||0;
     if (video.readyState >= 1 && Number.isFinite(video.duration)) {
       const target = Math.min(offset, Math.max(0,video.duration-.04));
       if (force || Math.abs(video.currentTime-target) > .22) { try { video.currentTime = target; } catch (_) {} }
@@ -240,7 +252,7 @@
   }
   function render(sec, force=false) {
     const s=shotAt(sec), changed=active!==s;
-    if(changed)setScene(s);
+    const continuous=changed&&setScene(s);
     const offset=sec-s.start, p=clamp(offset/(s.end-s.start),0,1), smooth=p*p*(3-2*p);
     if(!flightScene(s) && s.type === "picture") {
       const x=(smooth-.5)*1.4, y=(smooth-.5)*.6;
@@ -251,7 +263,7 @@
     }
     if (flightScene(s)) {
       if (!(trackerScene(s) ? window.AeroFlightTracker.paint(ctx,offset) : flight.paint(ctx,s.id,offset,sec,force||changed))) ctx.clearRect(0,0,canvas.width,canvas.height);
-    } else { syncVideo(s,offset,force||changed); paintFX(s,sec,p); }
+    } else { syncVideo(s,offset,force||(changed&&!continuous)); paintFX(s,sec,p); }
     mixer.sync(sec,s,force);
     const v=mixer.voice.el, speaking=mixer.useBrowser(s)&&mixer.voiceEnabled&&state==="playing";
     const captionEnd=(mixer.voice.src===mixer.voiceFor(s)&&!!mixer.voice.src&&Number.isFinite(v.duration))?v.duration:Math.min(s.end-s.start,Math.max(2,(s.speechText||s.text).split(/\s+/).length/2.15));
@@ -366,12 +378,25 @@
       if(!ready)return; let target;
       if(mode==="minutes"){const m=Number($("inputMinutesDelay").value);if(!Number.isFinite(m)||m<=0){text("scheduleStatusText","Enter a positive delay.");return;}target=Date.now()+m*60000;}
       else {const time=$("inputExactTime").value;if(!time){text("scheduleStatusText","Select a start time.");return;}const [h,m,s=0]=time.split(":").map(Number);const d=new Date();d.setHours(h,m,s,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);target=d.getTime();}
-      reset(); schedule=target; text("scheduleStatusText",`Scheduled for ${new Date(target).toLocaleString("en-GB")}`);text("standbyStatusLabel","SCHEDULED · STANDBY");text("standbyHeadline","Waiting for Scheduled Playback");hide("btnCancelSchedule",false);
+      reset(); schedule=target; text("scheduleStatusText",`Scheduled for ${new Date(target).toLocaleString("en-GB")}`);text("standbyStatusLabel","SCHEDULED · STANDBY");text("standbyHeadline","Waiting for Scheduled Playback");hide("btnCancelSchedule",false);clock();
     };
-    $("btnCancelSchedule").onclick=()=>{clearSchedule("Schedule cancelled");text("standbyStatusLabel","SYSTEM STANDBY");text("standbyHeadline","Ready to Start");};
+    $("btnCancelSchedule").onclick=$("btnAbortCountdown").onclick=()=>{clearSchedule("Schedule cancelled");text("standbyStatusLabel","SYSTEM STANDBY");text("standbyHeadline","Ready to Start");};
     chapters.forEach(btn=>btn.onclick=()=>start(Number(btn.dataset.seek),!ready&&technical));
   }
-  function clock(){text("playerLiveClock",new Date().toLocaleTimeString("en-GB"));if(schedule!==null){const left=schedule-Date.now();if(left<=0){if(document.hidden){clearSchedule("Scheduled start missed: tab was inactive.");text("standbyStatusLabel","START MISSED");text("standbyHeadline","Start Playback Manually");}else{start(0,false,true);}}else{hide("countdownDisplay",false);const n=Math.ceil(left/1000);text("countdownDisplay",`${String(Math.floor(n/3600)).padStart(2,"0")}:${mmss(n%3600)}`);}}}
+  function clock(){
+    text("playerLiveClock",new Date().toLocaleTimeString("en-GB"));
+    if(schedule===null)return;
+    const left=schedule-Date.now();
+    if(left<=0){
+      if(document.hidden||!ready){clearSchedule("Scheduled start missed: tab inactive or media not ready.");text("standbyStatusLabel","START MISSED");text("standbyHeadline","Start Playback Manually");}
+      else start(0,false,true);
+      return;
+    }
+    const n=Math.ceil(left/1000);
+    showScheduledCountdown(left<=10000?n:null);
+    hide("countdownDisplay",left<=10000);
+    text("countdownDisplay",`${String(Math.floor(n/3600)).padStart(2,"0")}:${mmss(n%3600)}`);
+  }
   document.addEventListener("visibilitychange",()=>{if(document.hidden){endScrub(false);if(state==="playing")toggle();}});
   window.addEventListener("pagehide",()=>{clearTimeout(fullscreenTimer);halt();});
   clock();setInterval(clock,250);updateControls();inspectMedia();
