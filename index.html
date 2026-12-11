@@ -50,9 +50,10 @@
             <input type="password" id="adminPassword" placeholder="••••••••" required />
           </div>
           <div id="loginError" class="error-banner hidden"></div>
-          <button type="submit" id="btnAdminLogin" class="btn btn-primary">
+          <button type="submit" id="btnAdminLogin" class="btn btn-primary" disabled>
             Sign In
           </button>
+          <button type="button" id="btnResetPassword" class="btn btn-outline-sm" disabled>Forgot Password?</button>
         </form>
         <p class="hint-text" id="authModeHint"></p>
       </section>
@@ -61,6 +62,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/auth.js"></script>
 </body>

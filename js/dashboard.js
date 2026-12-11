@@ -1,4 +1,5 @@
-(function () {
+(async function () {
+  if (window.AeroAuth.ready) await window.AeroAuth.ready;
   const session = window.AeroAuth.requireAuth();
   if (!session) return;
 
@@ -11,6 +12,9 @@
   const btnLaunch = document.getElementById("btnLaunchScn01");
 
   if (isAdmin) {
+    const reset = document.getElementById("btnAccountReset");
+    reset.classList.remove("hidden");
+    reset.onclick = () => window.AeroAuth.resetPassword(session.email);
     roleBadge.textContent = "ADMIN // COMMAND";
     roleBadge.classList.add("admin");
     emailDisplay.textContent = session.email;

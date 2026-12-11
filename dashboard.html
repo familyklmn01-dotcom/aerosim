@@ -16,11 +16,13 @@
     <div class="nav-right">
       <span id="userRoleBadge" class="role-pill">GUEST</span>
       <span id="userEmailDisplay" class="user-email">Observer Mode</span>
+      <button id="btnAccountReset" class="btn btn-outline-sm hidden" type="button">Reset Password</button>
       <button id="btnLogout" class="btn btn-outline-sm">Sign Out</button>
     </div>
   </nav>
 
   <main class="container">
+    <p id="accountStatus" class="hidden" role="status"></p>
     <header class="page-header">
       <div>
         <h2>Simulation Scenarios</h2>
@@ -101,6 +103,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/dashboard.js"></script>

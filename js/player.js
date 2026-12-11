@@ -1,6 +1,7 @@
 /* Single master timeline: all visuals, effects, dialogue and controls derive from elapsed seconds. */
-(() => {
+(async () => {
   "use strict";
+  if (window.AeroAuth.ready) await window.AeroAuth.ready;
   const session = window.AeroAuth.requireAuth();
   if (!session) return;
   const admin = session.role === "admin";
@@ -20,7 +21,10 @@
   let fullscreenTimer = 0, fullscreenState = "";
   seek.max = String(limit);
   let active = null, schedule = null, mode = "minutes", videoPending = false, videoEpoch = 0;
-  const mixer = new window.AeroAudioMixer(tracks, fault);
+  const mixer = new window.AeroAudioMixer(tracks, message => {
+    if(admin) fault(message);
+    else { mixer.musicEnabled=false; mixer.voiceEnabled=false; $("chkBacksound").checked=false; $("chkVoiceSynth").checked=false; text("assetStatus","Preview audio unavailable; subtitles remain available."); }
+  });
   // Approved training renderer; Guest is limited to the same 25-second teaser.
   const flight = admin && window.AeroFlight ? new window.AeroFlight() : null;
   const trackerScene = s => !!window.AeroFlightTracker && s.id===4;
@@ -35,6 +39,7 @@
   } else {
     text("playerRoleBadge", "GUEST · 25S TEASER"); document.querySelector(".player-layout").classList.add("guest-full-width");
     text("standbySubtext", "Watch the first 25 seconds of EX 2026 with a preview watermark.");
+    text("btnArmAndPlayNow", "▶ Play Preview");
   }
   const mediaFor = s => !available.has(s.media) && s.reviewMedia && available.has(s.reviewMedia) ? s.reviewMedia : s.media;
   const shotAt = sec => shots.find(s => sec >= s.start && sec < s.end) || shots.at(-1);
@@ -137,7 +142,7 @@
     const voiceShots=visibleShots.filter(s=>s.voice);
     const voiceCount=voiceShots.filter(s=>available.has(s.voice)).length;
     previewSummary = `Media: ${visualCount}/${visibleShots.length} visuals · ${stemCount}/${tracks.length} sound tracks · ${voiceCount}/${voiceShots.length} recorded dialogue files.`;
-    mediaReady = visualCount===visibleShots.length && stemCount===tracks.length;
+    mediaReady = visualCount===visibleShots.length && (!admin || stemCount===tracks.length);
     checked = true; mixer.configure(available);
     refreshReadiness();
     $("assetStatus").title = [...probeFailures].map(([path,reason])=>`${path}: ${reason}`).join("\n");
@@ -146,9 +151,10 @@
     if (!checked) return;
     const voiceShots=shots.filter(s=>s.start<limit && s.voice);
     const voiceReady=voiceShots.every(s=>mixer.useBrowser(s)?!!mixer.browser.pick(s.role):!!mixer.voiceFor(s));
-    ready=mediaReady && voiceReady;
+    ready=mediaReady && (!admin || voiceReady);
     setStartEnabled(ready);
     hide("btnTechnicalPreview",true);
+    if(!admin){text("assetStatus",!mediaReady?"Preview visuals unavailable. Check deployment assets.":!voiceReady?"Preview ready. English voice unavailable; subtitles remain available.":"Preview ready.");return;}
     text("assetStatus",!mediaReady?"Required visual or sound media unavailable. Check deployment assets.":!voiceReady?"English voice unavailable. Enable an English voice on this device or provide recorded English dialogue.":"Simulation ready. Keep the tab active and test sound before the exercise.");
   }
   mixer.browser?.engine?.addEventListener?.("voiceschanged",refreshReadiness);
@@ -265,7 +271,7 @@
       if (!(trackerScene(s) ? window.AeroFlightTracker.paint(ctx,offset) : flight.paint(ctx,s.id,offset,sec,force||changed))) ctx.clearRect(0,0,canvas.width,canvas.height);
     } else { syncVideo(s,offset,force||(changed&&!continuous)); paintFX(s,sec,p); }
     mixer.sync(sec,s,force);
-    const v=mixer.voice.el, speaking=mixer.useBrowser(s)&&mixer.voiceEnabled&&state==="playing";
+    const v=mixer.voice.el, speaking=mixer.useBrowser(s)&&!!mixer.browser.pick(s.role)&&mixer.voiceEnabled&&state==="playing";
     const captionEnd=(mixer.voice.src===mixer.voiceFor(s)&&!!mixer.voice.src&&Number.isFinite(v.duration))?v.duration:Math.min(s.end-s.start,Math.max(2,(s.speechText||s.text).split(/\s+/).length/2.15));
     const subtitle=!!s.voice && $("chkSubtitles").checked && (speaking?mixer.browser.running:offset<captionEnd);
     text("filmCaption", subtitle?s.text:""); hide("filmCaption",!subtitle);
@@ -276,7 +282,7 @@
     const nextElapsed=clamp((now-origin)/1000,0,limit);
     // Preserve context and subtitles if a slow device voice overruns a scene. The
     // nominal film clock and backing stems hold; resume at the exact next frame.
-    if(active && nextElapsed>=active.end && (admin||active.end<limit) && mixer.dialogueInProgress(active)) {
+    if(active && nextElapsed>=active.end && admin && mixer.dialogueInProgress(active)) {
       if(!dialogueHold){dialogueHold={since:now,boundary:active.end};elapsed=active.end-.001;video.pause();mixer.suspendTracks();text("filmCaption",$("chkSubtitles").checked?active.text:"");hide("filmCaption",!$("chkSubtitles").checked);}
       origin=now-elapsed*1000;updateControls();
       if(now-dialogueHold.since>30000){fault("Dialogue stalled. Press Resume or select another English voice.");return;}
